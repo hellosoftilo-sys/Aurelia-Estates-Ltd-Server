@@ -1,0 +1,123 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum PropertyStatus {
+  ONGOING
+  UPCOMING
+  COMPLETED
+}
+
+enum PropertyType {
+  APARTMENT
+  PLOT
+  COMMERCIAL
+}
+
+enum InquiryStatus {
+  NEW
+  CONTACTED
+  CLOSED
+}
+
+enum AdminRole {
+  SUPER_ADMIN
+  ADMIN
+}
+
+model AdminUser {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  passwordHash String
+  name         String
+  role         AdminRole @default(ADMIN)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}
+
+model Property {
+  id             String         @id @default(cuid())
+  title          String
+  slug           String         @unique
+  status         PropertyStatus
+  type           PropertyType
+  location       String
+  address        String
+  pricePerSqft   Int?
+  priceLabel     String
+  landArea       String
+  totalFloors    String
+  flatSize       String
+  bedrooms       Int?
+  bathrooms      Int?
+  handoverDate   String
+  description    String         @db.Text
+  highlights     String[]       @default([])
+  exteriorImages String[]       @default([])
+  interiorImages String[]       @default([])
+  floorPlanImage String
+  mapEmbedUrl    String
+  latitude       Float?
+  longitude      Float?
+  brochureUrl    String
+  isFeatured     Boolean        @default(false)
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  inquiries      Inquiry[]
+
+  @@index([status])
+  @@index([type])
+  @@index([location])
+  @@index([isFeatured])
+}
+
+model Inquiry {
+  id                String        @id @default(cuid())
+  name              String
+  phone             String
+  email             String?
+  propertyId        String?
+  preferredProperty String?
+  message           String?       @db.Text
+  visitDate         DateTime?
+  status            InquiryStatus @default(NEW)
+  adminNotes        String?       @db.Text
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  property Property? @relation(fields: [propertyId], references: [id], onDelete: SetNull)
+
+  @@index([status])
+  @@index([propertyId])
+  @@index([createdAt])
+}
+
+model CompanyInfo {
+  id                String   @id @default("default")
+  companyName       String
+  tagline           String
+  aboutSummary      String   @db.Text
+  mission           String?  @db.Text
+  vision            String?  @db.Text
+  rehabMembershipNo String?
+  rajukEnlistmentNo String?
+  yearsOfExperience Int      @default(18)
+  completedProjects Int      @default(42)
+  ongoingProjects   Int      @default(11)
+  happyFamilies     Int      @default(1450)
+  phone             String
+  whatsappNumber    String
+  email             String
+  officeAddress     String
+  officeHours       String?
+  mapEmbedUrl       String?
+  latitude          Float?
+  longitude         Float?
+  updatedAt         DateTime @updatedAt
+}
