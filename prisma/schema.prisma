@@ -22,7 +22,9 @@ enum PropertyType {
 
 enum InquiryStatus {
   NEW
-  CONTACTED
+  VISIT_SCHEDULED
+  NEGOTIATION
+  BOOKED
   CLOSED
 }
 
@@ -30,6 +32,15 @@ enum UnitStatus {
   AVAILABLE
   RESERVED
   SOLD
+}
+
+enum InvoiceStatus {
+  DRAFT
+  SENT
+  PARTIAL
+  PAID
+  OVERDUE
+  CANCELLED
 }
 
 enum AdminRole {
@@ -78,6 +89,7 @@ model Property {
   inquiries              Inquiry[]
   units                  PropertyUnit[]
   constructionMilestones ConstructionMilestone[]
+  invoices               Invoice[]
 
   @@index([status])
   @@index([type])
@@ -95,14 +107,61 @@ model Inquiry {
   message           String?       @db.Text
   visitDate         DateTime?
   status            InquiryStatus @default(NEW)
+  assignedAdvisor   String?
+  followUpDate      DateTime?
+  source            String        @default("Website")
+  priority          String        @default("MEDIUM")
+  budgetBdt         Float?
+  unitInterest      String?
   adminNotes        String?       @db.Text
   createdAt         DateTime      @default(now())
   updatedAt         DateTime      @updatedAt
 
   property Property? @relation(fields: [propertyId], references: [id], onDelete: SetNull)
+  invoices Invoice[]
 
   @@index([status])
   @@index([propertyId])
+  @@index([assignedAdvisor])
+  @@index([followUpDate])
+  @@index([priority])
+  @@index([createdAt])
+}
+
+model Invoice {
+  id            String        @id @default(cuid())
+  invoiceNumber String        @unique
+  inquiryId     String?
+  propertyId    String?
+  clientName    String
+  clientPhone   String
+  clientEmail   String?
+  clientAddress String?
+  projectTitle  String
+  unitCode      String?
+  issueDate     DateTime      @default(now())
+  dueDate       DateTime
+  items         Json
+  subtotalBdt   Float
+  discountBdt   Float         @default(0)
+  taxPercent    Float         @default(0)
+  taxAmountBdt  Float         @default(0)
+  totalBdt      Float
+  paidBdt       Float         @default(0)
+  status        InvoiceStatus @default(SENT)
+  paymentMethod String?
+  paymentRef    String?
+  notes         String?       @db.Text
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  inquiry  Inquiry?  @relation(fields: [inquiryId], references: [id], onDelete: SetNull)
+  property Property? @relation(fields: [propertyId], references: [id], onDelete: SetNull)
+
+  @@index([status])
+  @@index([inquiryId])
+  @@index([propertyId])
+  @@index([dueDate])
   @@index([createdAt])
 }
 

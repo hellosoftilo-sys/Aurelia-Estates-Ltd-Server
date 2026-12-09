@@ -10,6 +10,7 @@ import {
   PropertyType,
 } from '../src/generated/prisma/client';
 import { seedConstructionMilestones } from './seed-progress';
+import { seedInvoices } from './seed-invoices';
 import { seedPropertyUnits } from './seed-units';
 
 const pool = new Pool({
@@ -466,6 +467,12 @@ async function main() {
         'Interested in a 4,400 sqft upper-floor sky residence. Please share the milestone payment schedule and arrange a private site tour.',
       visitDate: new Date('2026-12-18T11:00:00Z'),
       status: InquiryStatus.NEW,
+      assignedAdvisor: null,
+      followUpDate: new Date('2026-12-11T05:00:00Z'),
+      source: 'Website',
+      priority: 'HIGH',
+      budgetBdt: 151800000,
+      unitInterest: '12A • 4,400 Sqft',
       adminNotes: null,
     },
     {
@@ -476,7 +483,13 @@ async function main() {
       message:
         'Looking for ready-to-move apartments in Banani. Would like to inspect the 3,350 sqft model suite this Saturday afternoon.',
       visitDate: new Date('2026-12-14T15:00:00Z'),
-      status: InquiryStatus.CONTACTED,
+      status: InquiryStatus.VISIT_SCHEDULED,
+      assignedAdvisor: 'Sadia Islam',
+      followUpDate: new Date('2026-12-13T09:00:00Z'),
+      source: 'Referral',
+      priority: 'HIGH',
+      budgetBdt: 98825000,
+      unitInterest: '7A • 3,350 Sqft',
       adminNotes: 'Confirmed viewing with Senior Advisor at 3:30 PM on Saturday.',
     },
     {
@@ -487,8 +500,14 @@ async function main() {
       message:
         'We require two contiguous corporate floors (12,000+ sqft) for our Dhaka headquarters. Requesting floor plates and handover dossier.',
       visitDate: new Date('2026-12-20T10:30:00Z'),
-      status: InquiryStatus.NEW,
-      adminNotes: null,
+      status: InquiryStatus.NEGOTIATION,
+      assignedAdvisor: 'Farhan Rahman',
+      followUpDate: new Date('2026-12-12T06:00:00Z'),
+      source: 'Broker',
+      priority: 'HIGH',
+      budgetBdt: 246000000,
+      unitInterest: 'L12 & L14 • 12,000 Sqft',
+      adminNotes: 'Submitted bespoke dual-floor term sheet; reviewing 15% down payment terms.',
     },
     {
       name: 'Barrister Zafar Iqbal',
@@ -499,7 +518,13 @@ async function main() {
         'NRB buyer based in London. Looking for an ultra-low-density diplomatic suite in Baridhara for my family. Can schedule a Zoom walkthrough.',
       visitDate: new Date('2026-12-22T14:00:00Z'),
       status: InquiryStatus.NEW,
-      adminNotes: null,
+      assignedAdvisor: 'Nusrat Jahan',
+      followUpDate: new Date('2026-12-14T08:00:00Z'),
+      source: 'WhatsApp',
+      priority: 'MEDIUM',
+      budgetBdt: 193800000,
+      unitInterest: '8A • 5,100 Sqft',
+      adminNotes: 'Sent NRB virtual tour link and floor plan dossier via WhatsApp.',
     },
     {
       name: 'Dr. Mahmudul Hasan',
@@ -509,8 +534,14 @@ async function main() {
       message:
         'Requesting pre-launch allocation pricing for a lake-facing 3,150 sqft unit at Dhanmondi Lakefront Pavilion.',
       visitDate: new Date('2026-12-19T16:00:00Z'),
-      status: InquiryStatus.CONTACTED,
-      adminNotes: 'Dispatched brochure PDF and pre-launch price sheet.',
+      status: InquiryStatus.VISIT_SCHEDULED,
+      assignedAdvisor: 'Tanvir Ahmed',
+      followUpDate: new Date('2026-12-15T10:00:00Z'),
+      source: 'Phone Call',
+      priority: 'MEDIUM',
+      budgetBdt: 78750000,
+      unitInterest: '9A • 3,150 Sqft',
+      adminNotes: 'Dispatched brochure PDF; site briefing scheduled for Friday afternoon.',
     },
     {
       name: 'Samira & Tanvir Chowdhury',
@@ -520,8 +551,14 @@ async function main() {
       message:
         'Interested in a 4-bedroom courtyard-facing residence with home loan assistance from Standard Chartered.',
       visitDate: new Date('2026-12-16T11:30:00Z'),
-      status: InquiryStatus.CONTACTED,
-      adminNotes: 'Connected family with SCB mortgage partner; site visit completed.',
+      status: InquiryStatus.NEGOTIATION,
+      assignedAdvisor: 'Sadia Islam',
+      followUpDate: new Date('2026-12-10T07:00:00Z'),
+      source: 'Walk-in',
+      priority: 'HIGH',
+      budgetBdt: 40256000,
+      unitInterest: '6B • 2,720 Sqft',
+      adminNotes: 'Connected family with SCB mortgage partner; negotiating Unit 6B pricing.',
     },
     {
       name: 'Engr. Ashraful Alam',
@@ -531,8 +568,14 @@ async function main() {
       message:
         'Inquiring about 7.5 Katha corner villa plots in Sector 12 Purbachal. Please share RAJUK mutation verification copies.',
       visitDate: null,
-      status: InquiryStatus.NEW,
-      adminNotes: null,
+      status: InquiryStatus.BOOKED,
+      assignedAdvisor: 'Farhan Rahman',
+      followUpDate: new Date('2026-12-17T09:30:00Z'),
+      source: 'Website',
+      priority: 'HIGH',
+      budgetBdt: 116250000,
+      unitInterest: 'Plot P-12B • 7.5 Katha',
+      adminNotes: 'Token booking confirmed for Plot P-12B; preparing allotment letter.',
     },
     {
       name: 'Nordic Apparel Sourcing',
@@ -542,8 +585,14 @@ async function main() {
       message:
         'Seeking 4,200 sqft executive office space on Kamal Ataturk Avenue with 4 reserved basement parking bays.',
       visitDate: new Date('2026-12-21T12:00:00Z'),
-      status: InquiryStatus.CONTACTED,
-      adminNotes: 'Shared floor plan CAD & commercial lease/purchase comparison.',
+      status: InquiryStatus.BOOKED,
+      assignedAdvisor: 'Tanvir Ahmed',
+      followUpDate: new Date('2026-12-18T11:00:00Z'),
+      source: 'Broker',
+      priority: 'HIGH',
+      budgetBdt: 233600000,
+      unitInterest: 'L9-FULL • 6,400 Sqft',
+      adminNotes: 'Booking deposit cleared for Level 9 full executive wing.',
     },
     {
       name: 'Brig. Gen. (Retd.) Kamrul Huda',
@@ -554,7 +603,13 @@ async function main() {
         'Interested in reserving a lake-facing 5 Katha plot in Sector 9 Jolshiri Abashon.',
       visitDate: new Date('2026-12-10T10:00:00Z'),
       status: InquiryStatus.CLOSED,
-      adminNotes: 'Booking deposit received and allotment dossier issued.',
+      assignedAdvisor: 'Farhan Rahman',
+      followUpDate: null,
+      source: 'Referral',
+      priority: 'MEDIUM',
+      budgetBdt: 67500000,
+      unitInterest: 'Plot J-09A • 5 Katha',
+      adminNotes: 'Allotment dossier signed and registration completed.',
     },
     {
       name: 'Farhana Yasmin',
@@ -565,10 +620,17 @@ async function main() {
         'Would like to inspect the ready park-facing apartment in Uttara Sector 4 with my parents.',
       visitDate: new Date('2026-12-08T15:30:00Z'),
       status: InquiryStatus.CLOSED,
-      adminNotes: 'Viewing completed; client finalizing bank financing.',
+      assignedAdvisor: 'Nusrat Jahan',
+      followUpDate: null,
+      source: 'Facebook Ads',
+      priority: 'LOW',
+      budgetBdt: 37604000,
+      unitInterest: '6A • 2,380 Sqft',
+      adminNotes: 'Handover paperwork finalized with BRAC Bank home loan.',
     },
   ];
 
+  const syncedInquiries = [];
   for (const item of sampleInquiries) {
     const prop = bySlug.get(item.slug);
     const existing = await prisma.inquiry.findFirst({
@@ -577,8 +639,23 @@ async function main() {
         preferredProperty: prop?.title ?? null,
       },
     });
-    if (!existing) {
-      await prisma.inquiry.create({
+    if (existing) {
+      const updated = await prisma.inquiry.update({
+        where: { id: existing.id },
+        data: {
+          status: item.status,
+          assignedAdvisor: item.assignedAdvisor,
+          followUpDate: item.followUpDate,
+          source: item.source,
+          priority: item.priority,
+          budgetBdt: item.budgetBdt,
+          unitInterest: item.unitInterest,
+          adminNotes: item.adminNotes,
+        },
+      });
+      syncedInquiries.push(updated);
+    } else {
+      const created = await prisma.inquiry.create({
         data: {
           name: item.name,
           phone: item.phone,
@@ -588,16 +665,24 @@ async function main() {
           message: item.message,
           visitDate: item.visitDate,
           status: item.status,
+          assignedAdvisor: item.assignedAdvisor,
+          followUpDate: item.followUpDate,
+          source: item.source,
+          priority: item.priority,
+          budgetBdt: item.budgetBdt,
+          unitInterest: item.unitInterest,
           adminNotes: item.adminNotes,
         },
       });
+      syncedInquiries.push(created);
     }
   }
 
   const totalUnits = await seedPropertyUnits(prisma, createdProperties);
   const totalMilestones = await seedConstructionMilestones(prisma, createdProperties);
+  const totalInvoices = await seedInvoices(prisma, syncedInquiries);
   console.log(
-    `Seed completed: ${createdProperties.length} flagship properties, ${totalUnits} units & ${totalMilestones} construction milestones synced.`,
+    `Seed completed: ${createdProperties.length} properties, ${totalUnits} units, ${totalMilestones} milestones & ${totalInvoices} invoices synced.`,
   );
 }
 

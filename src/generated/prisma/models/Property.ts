@@ -399,6 +399,7 @@ export type PropertyWhereInput = {
   inquiries?: Prisma.InquiryListRelationFilter
   units?: Prisma.PropertyUnitListRelationFilter
   constructionMilestones?: Prisma.ConstructionMilestoneListRelationFilter
+  invoices?: Prisma.InvoiceListRelationFilter
 }
 
 export type PropertyOrderByWithRelationInput = {
@@ -432,6 +433,7 @@ export type PropertyOrderByWithRelationInput = {
   inquiries?: Prisma.InquiryOrderByRelationAggregateInput
   units?: Prisma.PropertyUnitOrderByRelationAggregateInput
   constructionMilestones?: Prisma.ConstructionMilestoneOrderByRelationAggregateInput
+  invoices?: Prisma.InvoiceOrderByRelationAggregateInput
 }
 
 export type PropertyWhereUniqueInput = Prisma.AtLeast<{
@@ -468,6 +470,7 @@ export type PropertyWhereUniqueInput = Prisma.AtLeast<{
   inquiries?: Prisma.InquiryListRelationFilter
   units?: Prisma.PropertyUnitListRelationFilter
   constructionMilestones?: Prisma.ConstructionMilestoneListRelationFilter
+  invoices?: Prisma.InvoiceListRelationFilter
 }, "id" | "slug">
 
 export type PropertyOrderByWithAggregationInput = {
@@ -569,6 +572,7 @@ export type PropertyCreateInput = {
   inquiries?: Prisma.InquiryCreateNestedManyWithoutPropertyInput
   units?: Prisma.PropertyUnitCreateNestedManyWithoutPropertyInput
   constructionMilestones?: Prisma.ConstructionMilestoneCreateNestedManyWithoutPropertyInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutPropertyInput
 }
 
 export type PropertyUncheckedCreateInput = {
@@ -602,6 +606,7 @@ export type PropertyUncheckedCreateInput = {
   inquiries?: Prisma.InquiryUncheckedCreateNestedManyWithoutPropertyInput
   units?: Prisma.PropertyUnitUncheckedCreateNestedManyWithoutPropertyInput
   constructionMilestones?: Prisma.ConstructionMilestoneUncheckedCreateNestedManyWithoutPropertyInput
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutPropertyInput
 }
 
 export type PropertyUpdateInput = {
@@ -635,6 +640,7 @@ export type PropertyUpdateInput = {
   inquiries?: Prisma.InquiryUpdateManyWithoutPropertyNestedInput
   units?: Prisma.PropertyUnitUpdateManyWithoutPropertyNestedInput
   constructionMilestones?: Prisma.ConstructionMilestoneUpdateManyWithoutPropertyNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutPropertyNestedInput
 }
 
 export type PropertyUncheckedUpdateInput = {
@@ -668,6 +674,7 @@ export type PropertyUncheckedUpdateInput = {
   inquiries?: Prisma.InquiryUncheckedUpdateManyWithoutPropertyNestedInput
   units?: Prisma.PropertyUnitUncheckedUpdateManyWithoutPropertyNestedInput
   constructionMilestones?: Prisma.ConstructionMilestoneUncheckedUpdateManyWithoutPropertyNestedInput
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutPropertyNestedInput
 }
 
 export type PropertyCreateManyInput = {
@@ -949,6 +956,22 @@ export type PropertyUpdateOneWithoutInquiriesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.PropertyUpdateToOneWithWhereWithoutInquiriesInput, Prisma.PropertyUpdateWithoutInquiriesInput>, Prisma.PropertyUncheckedUpdateWithoutInquiriesInput>
 }
 
+export type PropertyCreateNestedOneWithoutInvoicesInput = {
+  create?: Prisma.XOR<Prisma.PropertyCreateWithoutInvoicesInput, Prisma.PropertyUncheckedCreateWithoutInvoicesInput>
+  connectOrCreate?: Prisma.PropertyCreateOrConnectWithoutInvoicesInput
+  connect?: Prisma.PropertyWhereUniqueInput
+}
+
+export type PropertyUpdateOneWithoutInvoicesNestedInput = {
+  create?: Prisma.XOR<Prisma.PropertyCreateWithoutInvoicesInput, Prisma.PropertyUncheckedCreateWithoutInvoicesInput>
+  connectOrCreate?: Prisma.PropertyCreateOrConnectWithoutInvoicesInput
+  upsert?: Prisma.PropertyUpsertWithoutInvoicesInput
+  disconnect?: Prisma.PropertyWhereInput | boolean
+  delete?: Prisma.PropertyWhereInput | boolean
+  connect?: Prisma.PropertyWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PropertyUpdateToOneWithWhereWithoutInvoicesInput, Prisma.PropertyUpdateWithoutInvoicesInput>, Prisma.PropertyUncheckedUpdateWithoutInvoicesInput>
+}
+
 export type PropertyCreateNestedOneWithoutUnitsInput = {
   create?: Prisma.XOR<Prisma.PropertyCreateWithoutUnitsInput, Prisma.PropertyUncheckedCreateWithoutUnitsInput>
   connectOrCreate?: Prisma.PropertyCreateOrConnectWithoutUnitsInput
@@ -1007,6 +1030,7 @@ export type PropertyCreateWithoutInquiriesInput = {
   updatedAt?: Date | string
   units?: Prisma.PropertyUnitCreateNestedManyWithoutPropertyInput
   constructionMilestones?: Prisma.ConstructionMilestoneCreateNestedManyWithoutPropertyInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutPropertyInput
 }
 
 export type PropertyUncheckedCreateWithoutInquiriesInput = {
@@ -1039,6 +1063,7 @@ export type PropertyUncheckedCreateWithoutInquiriesInput = {
   updatedAt?: Date | string
   units?: Prisma.PropertyUnitUncheckedCreateNestedManyWithoutPropertyInput
   constructionMilestones?: Prisma.ConstructionMilestoneUncheckedCreateNestedManyWithoutPropertyInput
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutPropertyInput
 }
 
 export type PropertyCreateOrConnectWithoutInquiriesInput = {
@@ -1087,6 +1112,7 @@ export type PropertyUpdateWithoutInquiriesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   units?: Prisma.PropertyUnitUpdateManyWithoutPropertyNestedInput
   constructionMilestones?: Prisma.ConstructionMilestoneUpdateManyWithoutPropertyNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutPropertyNestedInput
 }
 
 export type PropertyUncheckedUpdateWithoutInquiriesInput = {
@@ -1117,6 +1143,155 @@ export type PropertyUncheckedUpdateWithoutInquiriesInput = {
   isFeatured?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  units?: Prisma.PropertyUnitUncheckedUpdateManyWithoutPropertyNestedInput
+  constructionMilestones?: Prisma.ConstructionMilestoneUncheckedUpdateManyWithoutPropertyNestedInput
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutPropertyNestedInput
+}
+
+export type PropertyCreateWithoutInvoicesInput = {
+  id?: string
+  title: string
+  slug: string
+  status: $Enums.PropertyStatus
+  type: $Enums.PropertyType
+  location: string
+  address: string
+  pricePerSqft?: number | null
+  priceLabel: string
+  landArea: string
+  totalFloors: string
+  flatSize: string
+  bedrooms?: number | null
+  bathrooms?: number | null
+  handoverDate: string
+  description: string
+  highlights?: Prisma.PropertyCreatehighlightsInput | string[]
+  exteriorImages?: Prisma.PropertyCreateexteriorImagesInput | string[]
+  interiorImages?: Prisma.PropertyCreateinteriorImagesInput | string[]
+  floorPlanImage: string
+  mapEmbedUrl: string
+  latitude?: number | null
+  longitude?: number | null
+  brochureUrl: string
+  isFeatured?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  inquiries?: Prisma.InquiryCreateNestedManyWithoutPropertyInput
+  units?: Prisma.PropertyUnitCreateNestedManyWithoutPropertyInput
+  constructionMilestones?: Prisma.ConstructionMilestoneCreateNestedManyWithoutPropertyInput
+}
+
+export type PropertyUncheckedCreateWithoutInvoicesInput = {
+  id?: string
+  title: string
+  slug: string
+  status: $Enums.PropertyStatus
+  type: $Enums.PropertyType
+  location: string
+  address: string
+  pricePerSqft?: number | null
+  priceLabel: string
+  landArea: string
+  totalFloors: string
+  flatSize: string
+  bedrooms?: number | null
+  bathrooms?: number | null
+  handoverDate: string
+  description: string
+  highlights?: Prisma.PropertyCreatehighlightsInput | string[]
+  exteriorImages?: Prisma.PropertyCreateexteriorImagesInput | string[]
+  interiorImages?: Prisma.PropertyCreateinteriorImagesInput | string[]
+  floorPlanImage: string
+  mapEmbedUrl: string
+  latitude?: number | null
+  longitude?: number | null
+  brochureUrl: string
+  isFeatured?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  inquiries?: Prisma.InquiryUncheckedCreateNestedManyWithoutPropertyInput
+  units?: Prisma.PropertyUnitUncheckedCreateNestedManyWithoutPropertyInput
+  constructionMilestones?: Prisma.ConstructionMilestoneUncheckedCreateNestedManyWithoutPropertyInput
+}
+
+export type PropertyCreateOrConnectWithoutInvoicesInput = {
+  where: Prisma.PropertyWhereUniqueInput
+  create: Prisma.XOR<Prisma.PropertyCreateWithoutInvoicesInput, Prisma.PropertyUncheckedCreateWithoutInvoicesInput>
+}
+
+export type PropertyUpsertWithoutInvoicesInput = {
+  update: Prisma.XOR<Prisma.PropertyUpdateWithoutInvoicesInput, Prisma.PropertyUncheckedUpdateWithoutInvoicesInput>
+  create: Prisma.XOR<Prisma.PropertyCreateWithoutInvoicesInput, Prisma.PropertyUncheckedCreateWithoutInvoicesInput>
+  where?: Prisma.PropertyWhereInput
+}
+
+export type PropertyUpdateToOneWithWhereWithoutInvoicesInput = {
+  where?: Prisma.PropertyWhereInput
+  data: Prisma.XOR<Prisma.PropertyUpdateWithoutInvoicesInput, Prisma.PropertyUncheckedUpdateWithoutInvoicesInput>
+}
+
+export type PropertyUpdateWithoutInvoicesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumPropertyStatusFieldUpdateOperationsInput | $Enums.PropertyStatus
+  type?: Prisma.EnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType
+  location?: Prisma.StringFieldUpdateOperationsInput | string
+  address?: Prisma.StringFieldUpdateOperationsInput | string
+  pricePerSqft?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  priceLabel?: Prisma.StringFieldUpdateOperationsInput | string
+  landArea?: Prisma.StringFieldUpdateOperationsInput | string
+  totalFloors?: Prisma.StringFieldUpdateOperationsInput | string
+  flatSize?: Prisma.StringFieldUpdateOperationsInput | string
+  bedrooms?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  bathrooms?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  handoverDate?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  highlights?: Prisma.PropertyUpdatehighlightsInput | string[]
+  exteriorImages?: Prisma.PropertyUpdateexteriorImagesInput | string[]
+  interiorImages?: Prisma.PropertyUpdateinteriorImagesInput | string[]
+  floorPlanImage?: Prisma.StringFieldUpdateOperationsInput | string
+  mapEmbedUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  latitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  longitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  brochureUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  isFeatured?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  inquiries?: Prisma.InquiryUpdateManyWithoutPropertyNestedInput
+  units?: Prisma.PropertyUnitUpdateManyWithoutPropertyNestedInput
+  constructionMilestones?: Prisma.ConstructionMilestoneUpdateManyWithoutPropertyNestedInput
+}
+
+export type PropertyUncheckedUpdateWithoutInvoicesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumPropertyStatusFieldUpdateOperationsInput | $Enums.PropertyStatus
+  type?: Prisma.EnumPropertyTypeFieldUpdateOperationsInput | $Enums.PropertyType
+  location?: Prisma.StringFieldUpdateOperationsInput | string
+  address?: Prisma.StringFieldUpdateOperationsInput | string
+  pricePerSqft?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  priceLabel?: Prisma.StringFieldUpdateOperationsInput | string
+  landArea?: Prisma.StringFieldUpdateOperationsInput | string
+  totalFloors?: Prisma.StringFieldUpdateOperationsInput | string
+  flatSize?: Prisma.StringFieldUpdateOperationsInput | string
+  bedrooms?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  bathrooms?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  handoverDate?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  highlights?: Prisma.PropertyUpdatehighlightsInput | string[]
+  exteriorImages?: Prisma.PropertyUpdateexteriorImagesInput | string[]
+  interiorImages?: Prisma.PropertyUpdateinteriorImagesInput | string[]
+  floorPlanImage?: Prisma.StringFieldUpdateOperationsInput | string
+  mapEmbedUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  latitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  longitude?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  brochureUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  isFeatured?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  inquiries?: Prisma.InquiryUncheckedUpdateManyWithoutPropertyNestedInput
   units?: Prisma.PropertyUnitUncheckedUpdateManyWithoutPropertyNestedInput
   constructionMilestones?: Prisma.ConstructionMilestoneUncheckedUpdateManyWithoutPropertyNestedInput
 }
@@ -1151,6 +1326,7 @@ export type PropertyCreateWithoutUnitsInput = {
   updatedAt?: Date | string
   inquiries?: Prisma.InquiryCreateNestedManyWithoutPropertyInput
   constructionMilestones?: Prisma.ConstructionMilestoneCreateNestedManyWithoutPropertyInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutPropertyInput
 }
 
 export type PropertyUncheckedCreateWithoutUnitsInput = {
@@ -1183,6 +1359,7 @@ export type PropertyUncheckedCreateWithoutUnitsInput = {
   updatedAt?: Date | string
   inquiries?: Prisma.InquiryUncheckedCreateNestedManyWithoutPropertyInput
   constructionMilestones?: Prisma.ConstructionMilestoneUncheckedCreateNestedManyWithoutPropertyInput
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutPropertyInput
 }
 
 export type PropertyCreateOrConnectWithoutUnitsInput = {
@@ -1231,6 +1408,7 @@ export type PropertyUpdateWithoutUnitsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   inquiries?: Prisma.InquiryUpdateManyWithoutPropertyNestedInput
   constructionMilestones?: Prisma.ConstructionMilestoneUpdateManyWithoutPropertyNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutPropertyNestedInput
 }
 
 export type PropertyUncheckedUpdateWithoutUnitsInput = {
@@ -1263,6 +1441,7 @@ export type PropertyUncheckedUpdateWithoutUnitsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   inquiries?: Prisma.InquiryUncheckedUpdateManyWithoutPropertyNestedInput
   constructionMilestones?: Prisma.ConstructionMilestoneUncheckedUpdateManyWithoutPropertyNestedInput
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutPropertyNestedInput
 }
 
 export type PropertyCreateWithoutConstructionMilestonesInput = {
@@ -1295,6 +1474,7 @@ export type PropertyCreateWithoutConstructionMilestonesInput = {
   updatedAt?: Date | string
   inquiries?: Prisma.InquiryCreateNestedManyWithoutPropertyInput
   units?: Prisma.PropertyUnitCreateNestedManyWithoutPropertyInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutPropertyInput
 }
 
 export type PropertyUncheckedCreateWithoutConstructionMilestonesInput = {
@@ -1327,6 +1507,7 @@ export type PropertyUncheckedCreateWithoutConstructionMilestonesInput = {
   updatedAt?: Date | string
   inquiries?: Prisma.InquiryUncheckedCreateNestedManyWithoutPropertyInput
   units?: Prisma.PropertyUnitUncheckedCreateNestedManyWithoutPropertyInput
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutPropertyInput
 }
 
 export type PropertyCreateOrConnectWithoutConstructionMilestonesInput = {
@@ -1375,6 +1556,7 @@ export type PropertyUpdateWithoutConstructionMilestonesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   inquiries?: Prisma.InquiryUpdateManyWithoutPropertyNestedInput
   units?: Prisma.PropertyUnitUpdateManyWithoutPropertyNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutPropertyNestedInput
 }
 
 export type PropertyUncheckedUpdateWithoutConstructionMilestonesInput = {
@@ -1407,6 +1589,7 @@ export type PropertyUncheckedUpdateWithoutConstructionMilestonesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   inquiries?: Prisma.InquiryUncheckedUpdateManyWithoutPropertyNestedInput
   units?: Prisma.PropertyUnitUncheckedUpdateManyWithoutPropertyNestedInput
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutPropertyNestedInput
 }
 
 
@@ -1418,12 +1601,14 @@ export type PropertyCountOutputType = {
   inquiries: number
   units: number
   constructionMilestones: number
+  invoices: number
 }
 
 export type PropertyCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   inquiries?: boolean | PropertyCountOutputTypeCountInquiriesArgs
   units?: boolean | PropertyCountOutputTypeCountUnitsArgs
   constructionMilestones?: boolean | PropertyCountOutputTypeCountConstructionMilestonesArgs
+  invoices?: boolean | PropertyCountOutputTypeCountInvoicesArgs
 }
 
 /**
@@ -1455,6 +1640,13 @@ export type PropertyCountOutputTypeCountUnitsArgs<ExtArgs extends runtime.Types.
  */
 export type PropertyCountOutputTypeCountConstructionMilestonesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.ConstructionMilestoneWhereInput
+}
+
+/**
+ * PropertyCountOutputType without action
+ */
+export type PropertyCountOutputTypeCountInvoicesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.InvoiceWhereInput
 }
 
 
@@ -1489,6 +1681,7 @@ export type PropertySelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   inquiries?: boolean | Prisma.Property$inquiriesArgs<ExtArgs>
   units?: boolean | Prisma.Property$unitsArgs<ExtArgs>
   constructionMilestones?: boolean | Prisma.Property$constructionMilestonesArgs<ExtArgs>
+  invoices?: boolean | Prisma.Property$invoicesArgs<ExtArgs>
   _count?: boolean | Prisma.PropertyCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["property"]>
 
@@ -1587,6 +1780,7 @@ export type PropertyInclude<ExtArgs extends runtime.Types.Extensions.InternalArg
   inquiries?: boolean | Prisma.Property$inquiriesArgs<ExtArgs>
   units?: boolean | Prisma.Property$unitsArgs<ExtArgs>
   constructionMilestones?: boolean | Prisma.Property$constructionMilestonesArgs<ExtArgs>
+  invoices?: boolean | Prisma.Property$invoicesArgs<ExtArgs>
   _count?: boolean | Prisma.PropertyCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type PropertyIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -1598,6 +1792,7 @@ export type $PropertyPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     inquiries: Prisma.$InquiryPayload<ExtArgs>[]
     units: Prisma.$PropertyUnitPayload<ExtArgs>[]
     constructionMilestones: Prisma.$ConstructionMilestonePayload<ExtArgs>[]
+    invoices: Prisma.$InvoicePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -2024,6 +2219,7 @@ export interface Prisma__PropertyClient<T, Null = never, ExtArgs extends runtime
   inquiries<T extends Prisma.Property$inquiriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Property$inquiriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InquiryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   units<T extends Prisma.Property$unitsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Property$unitsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PropertyUnitPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   constructionMilestones<T extends Prisma.Property$constructionMilestonesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Property$constructionMilestonesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ConstructionMilestonePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  invoices<T extends Prisma.Property$invoicesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Property$invoicesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InvoicePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2542,6 +2738,30 @@ export type Property$constructionMilestonesArgs<ExtArgs extends runtime.Types.Ex
   take?: number
   skip?: number
   distinct?: Prisma.ConstructionMilestoneScalarFieldEnum | Prisma.ConstructionMilestoneScalarFieldEnum[]
+}
+
+/**
+ * Property.invoices
+ */
+export type Property$invoicesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Invoice
+   */
+  select?: Prisma.InvoiceSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Invoice
+   */
+  omit?: Prisma.InvoiceOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.InvoiceInclude<ExtArgs> | null
+  where?: Prisma.InvoiceWhereInput
+  orderBy?: Prisma.InvoiceOrderByWithRelationInput | Prisma.InvoiceOrderByWithRelationInput[]
+  cursor?: Prisma.InvoiceWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.InvoiceScalarFieldEnum | Prisma.InvoiceScalarFieldEnum[]
 }
 
 /**

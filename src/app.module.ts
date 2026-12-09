@@ -7,6 +7,7 @@ import { ResponseInterceptor } from './common/interceptors/response.interceptor'
 import { AuthModule } from './modules/auth/auth.module';
 import { CompanyInfoModule } from './modules/company-info/company-info.module';
 import { InquiriesModule } from './modules/inquiries/inquiries.module';
+import { InvoicesModule } from './modules/invoices/invoices.module';
 import { PropertiesModule } from './modules/properties/properties.module';
 import { UploadsModule } from './modules/uploads/uploads.module';
 import { PrismaModule } from './prisma/prisma.module';
@@ -20,6 +21,7 @@ import { PrismaModule } from './prisma/prisma.module';
     AuthModule,
     PropertiesModule,
     InquiriesModule,
+    InvoicesModule,
     CompanyInfoModule,
     UploadsModule,
   ],

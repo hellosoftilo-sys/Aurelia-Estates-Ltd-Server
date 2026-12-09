@@ -55,6 +55,11 @@ export type Property = Prisma.PropertyModel
  */
 export type Inquiry = Prisma.InquiryModel
 /**
+ * Model Invoice
+ * 
+ */
+export type Invoice = Prisma.InvoiceModel
+/**
  * Model PropertyUnit
  * 
  */

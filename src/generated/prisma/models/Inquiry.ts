@@ -20,8 +20,18 @@ export type InquiryModel = runtime.Types.Result.DefaultSelection<Prisma.$Inquiry
 
 export type AggregateInquiry = {
   _count: InquiryCountAggregateOutputType | null
+  _avg: InquiryAvgAggregateOutputType | null
+  _sum: InquirySumAggregateOutputType | null
   _min: InquiryMinAggregateOutputType | null
   _max: InquiryMaxAggregateOutputType | null
+}
+
+export type InquiryAvgAggregateOutputType = {
+  budgetBdt: number | null
+}
+
+export type InquirySumAggregateOutputType = {
+  budgetBdt: number | null
 }
 
 export type InquiryMinAggregateOutputType = {
@@ -34,6 +44,12 @@ export type InquiryMinAggregateOutputType = {
   message: string | null
   visitDate: Date | null
   status: $Enums.InquiryStatus | null
+  assignedAdvisor: string | null
+  followUpDate: Date | null
+  source: string | null
+  priority: string | null
+  budgetBdt: number | null
+  unitInterest: string | null
   adminNotes: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -49,6 +65,12 @@ export type InquiryMaxAggregateOutputType = {
   message: string | null
   visitDate: Date | null
   status: $Enums.InquiryStatus | null
+  assignedAdvisor: string | null
+  followUpDate: Date | null
+  source: string | null
+  priority: string | null
+  budgetBdt: number | null
+  unitInterest: string | null
   adminNotes: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -64,12 +86,26 @@ export type InquiryCountAggregateOutputType = {
   message: number
   visitDate: number
   status: number
+  assignedAdvisor: number
+  followUpDate: number
+  source: number
+  priority: number
+  budgetBdt: number
+  unitInterest: number
   adminNotes: number
   createdAt: number
   updatedAt: number
   _all: number
 }
 
+
+export type InquiryAvgAggregateInputType = {
+  budgetBdt?: true
+}
+
+export type InquirySumAggregateInputType = {
+  budgetBdt?: true
+}
 
 export type InquiryMinAggregateInputType = {
   id?: true
@@ -81,6 +117,12 @@ export type InquiryMinAggregateInputType = {
   message?: true
   visitDate?: true
   status?: true
+  assignedAdvisor?: true
+  followUpDate?: true
+  source?: true
+  priority?: true
+  budgetBdt?: true
+  unitInterest?: true
   adminNotes?: true
   createdAt?: true
   updatedAt?: true
@@ -96,6 +138,12 @@ export type InquiryMaxAggregateInputType = {
   message?: true
   visitDate?: true
   status?: true
+  assignedAdvisor?: true
+  followUpDate?: true
+  source?: true
+  priority?: true
+  budgetBdt?: true
+  unitInterest?: true
   adminNotes?: true
   createdAt?: true
   updatedAt?: true
@@ -111,6 +159,12 @@ export type InquiryCountAggregateInputType = {
   message?: true
   visitDate?: true
   status?: true
+  assignedAdvisor?: true
+  followUpDate?: true
+  source?: true
+  priority?: true
+  budgetBdt?: true
+  unitInterest?: true
   adminNotes?: true
   createdAt?: true
   updatedAt?: true
@@ -155,6 +209,18 @@ export type InquiryAggregateArgs<ExtArgs extends runtime.Types.Extensions.Intern
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
+   * Select which fields to average
+  **/
+  _avg?: InquiryAvgAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
+   * Select which fields to sum
+  **/
+  _sum?: InquirySumAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
    * Select which fields to find the minimum value
   **/
   _min?: InquiryMinAggregateInputType
@@ -185,6 +251,8 @@ export type InquiryGroupByArgs<ExtArgs extends runtime.Types.Extensions.Internal
   take?: number
   skip?: number
   _count?: InquiryCountAggregateInputType | true
+  _avg?: InquiryAvgAggregateInputType
+  _sum?: InquirySumAggregateInputType
   _min?: InquiryMinAggregateInputType
   _max?: InquiryMaxAggregateInputType
 }
@@ -199,10 +267,18 @@ export type InquiryGroupByOutputType = {
   message: string | null
   visitDate: Date | null
   status: $Enums.InquiryStatus
+  assignedAdvisor: string | null
+  followUpDate: Date | null
+  source: string
+  priority: string
+  budgetBdt: number | null
+  unitInterest: string | null
   adminNotes: string | null
   createdAt: Date
   updatedAt: Date
   _count: InquiryCountAggregateOutputType | null
+  _avg: InquiryAvgAggregateOutputType | null
+  _sum: InquirySumAggregateOutputType | null
   _min: InquiryMinAggregateOutputType | null
   _max: InquiryMaxAggregateOutputType | null
 }
@@ -235,10 +311,17 @@ export type InquiryWhereInput = {
   message?: Prisma.StringNullableFilter<"Inquiry"> | string | null
   visitDate?: Prisma.DateTimeNullableFilter<"Inquiry"> | Date | string | null
   status?: Prisma.EnumInquiryStatusFilter<"Inquiry"> | $Enums.InquiryStatus
+  assignedAdvisor?: Prisma.StringNullableFilter<"Inquiry"> | string | null
+  followUpDate?: Prisma.DateTimeNullableFilter<"Inquiry"> | Date | string | null
+  source?: Prisma.StringFilter<"Inquiry"> | string
+  priority?: Prisma.StringFilter<"Inquiry"> | string
+  budgetBdt?: Prisma.FloatNullableFilter<"Inquiry"> | number | null
+  unitInterest?: Prisma.StringNullableFilter<"Inquiry"> | string | null
   adminNotes?: Prisma.StringNullableFilter<"Inquiry"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Inquiry"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Inquiry"> | Date | string
   property?: Prisma.XOR<Prisma.PropertyNullableScalarRelationFilter, Prisma.PropertyWhereInput> | null
+  invoices?: Prisma.InvoiceListRelationFilter
 }
 
 export type InquiryOrderByWithRelationInput = {
@@ -251,10 +334,17 @@ export type InquiryOrderByWithRelationInput = {
   message?: Prisma.SortOrderInput | Prisma.SortOrder
   visitDate?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
+  assignedAdvisor?: Prisma.SortOrderInput | Prisma.SortOrder
+  followUpDate?: Prisma.SortOrderInput | Prisma.SortOrder
+  source?: Prisma.SortOrder
+  priority?: Prisma.SortOrder
+  budgetBdt?: Prisma.SortOrderInput | Prisma.SortOrder
+  unitInterest?: Prisma.SortOrderInput | Prisma.SortOrder
   adminNotes?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   property?: Prisma.PropertyOrderByWithRelationInput
+  invoices?: Prisma.InvoiceOrderByRelationAggregateInput
 }
 
 export type InquiryWhereUniqueInput = Prisma.AtLeast<{
@@ -270,10 +360,17 @@ export type InquiryWhereUniqueInput = Prisma.AtLeast<{
   message?: Prisma.StringNullableFilter<"Inquiry"> | string | null
   visitDate?: Prisma.DateTimeNullableFilter<"Inquiry"> | Date | string | null
   status?: Prisma.EnumInquiryStatusFilter<"Inquiry"> | $Enums.InquiryStatus
+  assignedAdvisor?: Prisma.StringNullableFilter<"Inquiry"> | string | null
+  followUpDate?: Prisma.DateTimeNullableFilter<"Inquiry"> | Date | string | null
+  source?: Prisma.StringFilter<"Inquiry"> | string
+  priority?: Prisma.StringFilter<"Inquiry"> | string
+  budgetBdt?: Prisma.FloatNullableFilter<"Inquiry"> | number | null
+  unitInterest?: Prisma.StringNullableFilter<"Inquiry"> | string | null
   adminNotes?: Prisma.StringNullableFilter<"Inquiry"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Inquiry"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Inquiry"> | Date | string
   property?: Prisma.XOR<Prisma.PropertyNullableScalarRelationFilter, Prisma.PropertyWhereInput> | null
+  invoices?: Prisma.InvoiceListRelationFilter
 }, "id">
 
 export type InquiryOrderByWithAggregationInput = {
@@ -286,12 +383,20 @@ export type InquiryOrderByWithAggregationInput = {
   message?: Prisma.SortOrderInput | Prisma.SortOrder
   visitDate?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
+  assignedAdvisor?: Prisma.SortOrderInput | Prisma.SortOrder
+  followUpDate?: Prisma.SortOrderInput | Prisma.SortOrder
+  source?: Prisma.SortOrder
+  priority?: Prisma.SortOrder
+  budgetBdt?: Prisma.SortOrderInput | Prisma.SortOrder
+  unitInterest?: Prisma.SortOrderInput | Prisma.SortOrder
   adminNotes?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.InquiryCountOrderByAggregateInput
+  _avg?: Prisma.InquiryAvgOrderByAggregateInput
   _max?: Prisma.InquiryMaxOrderByAggregateInput
   _min?: Prisma.InquiryMinOrderByAggregateInput
+  _sum?: Prisma.InquirySumOrderByAggregateInput
 }
 
 export type InquiryScalarWhereWithAggregatesInput = {
@@ -307,6 +412,12 @@ export type InquiryScalarWhereWithAggregatesInput = {
   message?: Prisma.StringNullableWithAggregatesFilter<"Inquiry"> | string | null
   visitDate?: Prisma.DateTimeNullableWithAggregatesFilter<"Inquiry"> | Date | string | null
   status?: Prisma.EnumInquiryStatusWithAggregatesFilter<"Inquiry"> | $Enums.InquiryStatus
+  assignedAdvisor?: Prisma.StringNullableWithAggregatesFilter<"Inquiry"> | string | null
+  followUpDate?: Prisma.DateTimeNullableWithAggregatesFilter<"Inquiry"> | Date | string | null
+  source?: Prisma.StringWithAggregatesFilter<"Inquiry"> | string
+  priority?: Prisma.StringWithAggregatesFilter<"Inquiry"> | string
+  budgetBdt?: Prisma.FloatNullableWithAggregatesFilter<"Inquiry"> | number | null
+  unitInterest?: Prisma.StringNullableWithAggregatesFilter<"Inquiry"> | string | null
   adminNotes?: Prisma.StringNullableWithAggregatesFilter<"Inquiry"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Inquiry"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Inquiry"> | Date | string
@@ -321,10 +432,17 @@ export type InquiryCreateInput = {
   message?: string | null
   visitDate?: Date | string | null
   status?: $Enums.InquiryStatus
+  assignedAdvisor?: string | null
+  followUpDate?: Date | string | null
+  source?: string
+  priority?: string
+  budgetBdt?: number | null
+  unitInterest?: string | null
   adminNotes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   property?: Prisma.PropertyCreateNestedOneWithoutInquiriesInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutInquiryInput
 }
 
 export type InquiryUncheckedCreateInput = {
@@ -337,9 +455,16 @@ export type InquiryUncheckedCreateInput = {
   message?: string | null
   visitDate?: Date | string | null
   status?: $Enums.InquiryStatus
+  assignedAdvisor?: string | null
+  followUpDate?: Date | string | null
+  source?: string
+  priority?: string
+  budgetBdt?: number | null
+  unitInterest?: string | null
   adminNotes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutInquiryInput
 }
 
 export type InquiryUpdateInput = {
@@ -351,10 +476,17 @@ export type InquiryUpdateInput = {
   message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   visitDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumInquiryStatusFieldUpdateOperationsInput | $Enums.InquiryStatus
+  assignedAdvisor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  followUpDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  source?: Prisma.StringFieldUpdateOperationsInput | string
+  priority?: Prisma.StringFieldUpdateOperationsInput | string
+  budgetBdt?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  unitInterest?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   property?: Prisma.PropertyUpdateOneWithoutInquiriesNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutInquiryNestedInput
 }
 
 export type InquiryUncheckedUpdateInput = {
@@ -367,9 +499,16 @@ export type InquiryUncheckedUpdateInput = {
   message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   visitDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumInquiryStatusFieldUpdateOperationsInput | $Enums.InquiryStatus
+  assignedAdvisor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  followUpDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  source?: Prisma.StringFieldUpdateOperationsInput | string
+  priority?: Prisma.StringFieldUpdateOperationsInput | string
+  budgetBdt?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  unitInterest?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutInquiryNestedInput
 }
 
 export type InquiryCreateManyInput = {
@@ -382,6 +521,12 @@ export type InquiryCreateManyInput = {
   message?: string | null
   visitDate?: Date | string | null
   status?: $Enums.InquiryStatus
+  assignedAdvisor?: string | null
+  followUpDate?: Date | string | null
+  source?: string
+  priority?: string
+  budgetBdt?: number | null
+  unitInterest?: string | null
   adminNotes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -396,6 +541,12 @@ export type InquiryUpdateManyMutationInput = {
   message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   visitDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumInquiryStatusFieldUpdateOperationsInput | $Enums.InquiryStatus
+  assignedAdvisor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  followUpDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  source?: Prisma.StringFieldUpdateOperationsInput | string
+  priority?: Prisma.StringFieldUpdateOperationsInput | string
+  budgetBdt?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  unitInterest?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -411,6 +562,12 @@ export type InquiryUncheckedUpdateManyInput = {
   message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   visitDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumInquiryStatusFieldUpdateOperationsInput | $Enums.InquiryStatus
+  assignedAdvisor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  followUpDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  source?: Prisma.StringFieldUpdateOperationsInput | string
+  priority?: Prisma.StringFieldUpdateOperationsInput | string
+  budgetBdt?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  unitInterest?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -436,9 +593,19 @@ export type InquiryCountOrderByAggregateInput = {
   message?: Prisma.SortOrder
   visitDate?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  assignedAdvisor?: Prisma.SortOrder
+  followUpDate?: Prisma.SortOrder
+  source?: Prisma.SortOrder
+  priority?: Prisma.SortOrder
+  budgetBdt?: Prisma.SortOrder
+  unitInterest?: Prisma.SortOrder
   adminNotes?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+}
+
+export type InquiryAvgOrderByAggregateInput = {
+  budgetBdt?: Prisma.SortOrder
 }
 
 export type InquiryMaxOrderByAggregateInput = {
@@ -451,6 +618,12 @@ export type InquiryMaxOrderByAggregateInput = {
   message?: Prisma.SortOrder
   visitDate?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  assignedAdvisor?: Prisma.SortOrder
+  followUpDate?: Prisma.SortOrder
+  source?: Prisma.SortOrder
+  priority?: Prisma.SortOrder
+  budgetBdt?: Prisma.SortOrder
+  unitInterest?: Prisma.SortOrder
   adminNotes?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -466,9 +639,24 @@ export type InquiryMinOrderByAggregateInput = {
   message?: Prisma.SortOrder
   visitDate?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  assignedAdvisor?: Prisma.SortOrder
+  followUpDate?: Prisma.SortOrder
+  source?: Prisma.SortOrder
+  priority?: Prisma.SortOrder
+  budgetBdt?: Prisma.SortOrder
+  unitInterest?: Prisma.SortOrder
   adminNotes?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+}
+
+export type InquirySumOrderByAggregateInput = {
+  budgetBdt?: Prisma.SortOrder
+}
+
+export type InquiryNullableScalarRelationFilter = {
+  is?: Prisma.InquiryWhereInput | null
+  isNot?: Prisma.InquiryWhereInput | null
 }
 
 export type InquiryCreateNestedManyWithoutPropertyInput = {
@@ -525,6 +713,22 @@ export type EnumInquiryStatusFieldUpdateOperationsInput = {
   set?: $Enums.InquiryStatus
 }
 
+export type InquiryCreateNestedOneWithoutInvoicesInput = {
+  create?: Prisma.XOR<Prisma.InquiryCreateWithoutInvoicesInput, Prisma.InquiryUncheckedCreateWithoutInvoicesInput>
+  connectOrCreate?: Prisma.InquiryCreateOrConnectWithoutInvoicesInput
+  connect?: Prisma.InquiryWhereUniqueInput
+}
+
+export type InquiryUpdateOneWithoutInvoicesNestedInput = {
+  create?: Prisma.XOR<Prisma.InquiryCreateWithoutInvoicesInput, Prisma.InquiryUncheckedCreateWithoutInvoicesInput>
+  connectOrCreate?: Prisma.InquiryCreateOrConnectWithoutInvoicesInput
+  upsert?: Prisma.InquiryUpsertWithoutInvoicesInput
+  disconnect?: Prisma.InquiryWhereInput | boolean
+  delete?: Prisma.InquiryWhereInput | boolean
+  connect?: Prisma.InquiryWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.InquiryUpdateToOneWithWhereWithoutInvoicesInput, Prisma.InquiryUpdateWithoutInvoicesInput>, Prisma.InquiryUncheckedUpdateWithoutInvoicesInput>
+}
+
 export type InquiryCreateWithoutPropertyInput = {
   id?: string
   name: string
@@ -534,9 +738,16 @@ export type InquiryCreateWithoutPropertyInput = {
   message?: string | null
   visitDate?: Date | string | null
   status?: $Enums.InquiryStatus
+  assignedAdvisor?: string | null
+  followUpDate?: Date | string | null
+  source?: string
+  priority?: string
+  budgetBdt?: number | null
+  unitInterest?: string | null
   adminNotes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutInquiryInput
 }
 
 export type InquiryUncheckedCreateWithoutPropertyInput = {
@@ -548,9 +759,16 @@ export type InquiryUncheckedCreateWithoutPropertyInput = {
   message?: string | null
   visitDate?: Date | string | null
   status?: $Enums.InquiryStatus
+  assignedAdvisor?: string | null
+  followUpDate?: Date | string | null
+  source?: string
+  priority?: string
+  budgetBdt?: number | null
+  unitInterest?: string | null
   adminNotes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutInquiryInput
 }
 
 export type InquiryCreateOrConnectWithoutPropertyInput = {
@@ -592,9 +810,115 @@ export type InquiryScalarWhereInput = {
   message?: Prisma.StringNullableFilter<"Inquiry"> | string | null
   visitDate?: Prisma.DateTimeNullableFilter<"Inquiry"> | Date | string | null
   status?: Prisma.EnumInquiryStatusFilter<"Inquiry"> | $Enums.InquiryStatus
+  assignedAdvisor?: Prisma.StringNullableFilter<"Inquiry"> | string | null
+  followUpDate?: Prisma.DateTimeNullableFilter<"Inquiry"> | Date | string | null
+  source?: Prisma.StringFilter<"Inquiry"> | string
+  priority?: Prisma.StringFilter<"Inquiry"> | string
+  budgetBdt?: Prisma.FloatNullableFilter<"Inquiry"> | number | null
+  unitInterest?: Prisma.StringNullableFilter<"Inquiry"> | string | null
   adminNotes?: Prisma.StringNullableFilter<"Inquiry"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Inquiry"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Inquiry"> | Date | string
+}
+
+export type InquiryCreateWithoutInvoicesInput = {
+  id?: string
+  name: string
+  phone: string
+  email?: string | null
+  preferredProperty?: string | null
+  message?: string | null
+  visitDate?: Date | string | null
+  status?: $Enums.InquiryStatus
+  assignedAdvisor?: string | null
+  followUpDate?: Date | string | null
+  source?: string
+  priority?: string
+  budgetBdt?: number | null
+  unitInterest?: string | null
+  adminNotes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  property?: Prisma.PropertyCreateNestedOneWithoutInquiriesInput
+}
+
+export type InquiryUncheckedCreateWithoutInvoicesInput = {
+  id?: string
+  name: string
+  phone: string
+  email?: string | null
+  propertyId?: string | null
+  preferredProperty?: string | null
+  message?: string | null
+  visitDate?: Date | string | null
+  status?: $Enums.InquiryStatus
+  assignedAdvisor?: string | null
+  followUpDate?: Date | string | null
+  source?: string
+  priority?: string
+  budgetBdt?: number | null
+  unitInterest?: string | null
+  adminNotes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type InquiryCreateOrConnectWithoutInvoicesInput = {
+  where: Prisma.InquiryWhereUniqueInput
+  create: Prisma.XOR<Prisma.InquiryCreateWithoutInvoicesInput, Prisma.InquiryUncheckedCreateWithoutInvoicesInput>
+}
+
+export type InquiryUpsertWithoutInvoicesInput = {
+  update: Prisma.XOR<Prisma.InquiryUpdateWithoutInvoicesInput, Prisma.InquiryUncheckedUpdateWithoutInvoicesInput>
+  create: Prisma.XOR<Prisma.InquiryCreateWithoutInvoicesInput, Prisma.InquiryUncheckedCreateWithoutInvoicesInput>
+  where?: Prisma.InquiryWhereInput
+}
+
+export type InquiryUpdateToOneWithWhereWithoutInvoicesInput = {
+  where?: Prisma.InquiryWhereInput
+  data: Prisma.XOR<Prisma.InquiryUpdateWithoutInvoicesInput, Prisma.InquiryUncheckedUpdateWithoutInvoicesInput>
+}
+
+export type InquiryUpdateWithoutInvoicesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  preferredProperty?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  visitDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumInquiryStatusFieldUpdateOperationsInput | $Enums.InquiryStatus
+  assignedAdvisor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  followUpDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  source?: Prisma.StringFieldUpdateOperationsInput | string
+  priority?: Prisma.StringFieldUpdateOperationsInput | string
+  budgetBdt?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  unitInterest?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  property?: Prisma.PropertyUpdateOneWithoutInquiriesNestedInput
+}
+
+export type InquiryUncheckedUpdateWithoutInvoicesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  phone?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  propertyId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  preferredProperty?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  visitDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumInquiryStatusFieldUpdateOperationsInput | $Enums.InquiryStatus
+  assignedAdvisor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  followUpDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  source?: Prisma.StringFieldUpdateOperationsInput | string
+  priority?: Prisma.StringFieldUpdateOperationsInput | string
+  budgetBdt?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  unitInterest?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type InquiryCreateManyPropertyInput = {
@@ -606,6 +930,12 @@ export type InquiryCreateManyPropertyInput = {
   message?: string | null
   visitDate?: Date | string | null
   status?: $Enums.InquiryStatus
+  assignedAdvisor?: string | null
+  followUpDate?: Date | string | null
+  source?: string
+  priority?: string
+  budgetBdt?: number | null
+  unitInterest?: string | null
   adminNotes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -620,9 +950,16 @@ export type InquiryUpdateWithoutPropertyInput = {
   message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   visitDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumInquiryStatusFieldUpdateOperationsInput | $Enums.InquiryStatus
+  assignedAdvisor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  followUpDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  source?: Prisma.StringFieldUpdateOperationsInput | string
+  priority?: Prisma.StringFieldUpdateOperationsInput | string
+  budgetBdt?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  unitInterest?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  invoices?: Prisma.InvoiceUpdateManyWithoutInquiryNestedInput
 }
 
 export type InquiryUncheckedUpdateWithoutPropertyInput = {
@@ -634,9 +971,16 @@ export type InquiryUncheckedUpdateWithoutPropertyInput = {
   message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   visitDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumInquiryStatusFieldUpdateOperationsInput | $Enums.InquiryStatus
+  assignedAdvisor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  followUpDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  source?: Prisma.StringFieldUpdateOperationsInput | string
+  priority?: Prisma.StringFieldUpdateOperationsInput | string
+  budgetBdt?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  unitInterest?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutInquiryNestedInput
 }
 
 export type InquiryUncheckedUpdateManyWithoutPropertyInput = {
@@ -648,11 +992,46 @@ export type InquiryUncheckedUpdateManyWithoutPropertyInput = {
   message?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   visitDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumInquiryStatusFieldUpdateOperationsInput | $Enums.InquiryStatus
+  assignedAdvisor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  followUpDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  source?: Prisma.StringFieldUpdateOperationsInput | string
+  priority?: Prisma.StringFieldUpdateOperationsInput | string
+  budgetBdt?: Prisma.NullableFloatFieldUpdateOperationsInput | number | null
+  unitInterest?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
+
+/**
+ * Count Type InquiryCountOutputType
+ */
+
+export type InquiryCountOutputType = {
+  invoices: number
+}
+
+export type InquiryCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  invoices?: boolean | InquiryCountOutputTypeCountInvoicesArgs
+}
+
+/**
+ * InquiryCountOutputType without action
+ */
+export type InquiryCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the InquiryCountOutputType
+   */
+  select?: Prisma.InquiryCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * InquiryCountOutputType without action
+ */
+export type InquiryCountOutputTypeCountInvoicesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.InvoiceWhereInput
+}
 
 
 export type InquirySelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -665,10 +1044,18 @@ export type InquirySelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   message?: boolean
   visitDate?: boolean
   status?: boolean
+  assignedAdvisor?: boolean
+  followUpDate?: boolean
+  source?: boolean
+  priority?: boolean
+  budgetBdt?: boolean
+  unitInterest?: boolean
   adminNotes?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   property?: boolean | Prisma.Inquiry$propertyArgs<ExtArgs>
+  invoices?: boolean | Prisma.Inquiry$invoicesArgs<ExtArgs>
+  _count?: boolean | Prisma.InquiryCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["inquiry"]>
 
 export type InquirySelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -681,6 +1068,12 @@ export type InquirySelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   message?: boolean
   visitDate?: boolean
   status?: boolean
+  assignedAdvisor?: boolean
+  followUpDate?: boolean
+  source?: boolean
+  priority?: boolean
+  budgetBdt?: boolean
+  unitInterest?: boolean
   adminNotes?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -697,6 +1090,12 @@ export type InquirySelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   message?: boolean
   visitDate?: boolean
   status?: boolean
+  assignedAdvisor?: boolean
+  followUpDate?: boolean
+  source?: boolean
+  priority?: boolean
+  budgetBdt?: boolean
+  unitInterest?: boolean
   adminNotes?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -713,14 +1112,22 @@ export type InquirySelectScalar = {
   message?: boolean
   visitDate?: boolean
   status?: boolean
+  assignedAdvisor?: boolean
+  followUpDate?: boolean
+  source?: boolean
+  priority?: boolean
+  budgetBdt?: boolean
+  unitInterest?: boolean
   adminNotes?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type InquiryOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "phone" | "email" | "propertyId" | "preferredProperty" | "message" | "visitDate" | "status" | "adminNotes" | "createdAt" | "updatedAt", ExtArgs["result"]["inquiry"]>
+export type InquiryOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "phone" | "email" | "propertyId" | "preferredProperty" | "message" | "visitDate" | "status" | "assignedAdvisor" | "followUpDate" | "source" | "priority" | "budgetBdt" | "unitInterest" | "adminNotes" | "createdAt" | "updatedAt", ExtArgs["result"]["inquiry"]>
 export type InquiryInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   property?: boolean | Prisma.Inquiry$propertyArgs<ExtArgs>
+  invoices?: boolean | Prisma.Inquiry$invoicesArgs<ExtArgs>
+  _count?: boolean | Prisma.InquiryCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type InquiryIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   property?: boolean | Prisma.Inquiry$propertyArgs<ExtArgs>
@@ -733,6 +1140,7 @@ export type $InquiryPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
   name: "Inquiry"
   objects: {
     property: Prisma.$PropertyPayload<ExtArgs> | null
+    invoices: Prisma.$InvoicePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -744,6 +1152,12 @@ export type $InquiryPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     message: string | null
     visitDate: Date | null
     status: $Enums.InquiryStatus
+    assignedAdvisor: string | null
+    followUpDate: Date | null
+    source: string
+    priority: string
+    budgetBdt: number | null
+    unitInterest: string | null
     adminNotes: string | null
     createdAt: Date
     updatedAt: Date
@@ -1142,6 +1556,7 @@ readonly fields: InquiryFieldRefs;
 export interface Prisma__InquiryClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   property<T extends Prisma.Inquiry$propertyArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Inquiry$propertyArgs<ExtArgs>>): Prisma.Prisma__PropertyClient<runtime.Types.Result.GetResult<Prisma.$PropertyPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  invoices<T extends Prisma.Inquiry$invoicesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Inquiry$invoicesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InvoicePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1180,6 +1595,12 @@ export interface InquiryFieldRefs {
   readonly message: Prisma.FieldRef<"Inquiry", 'String'>
   readonly visitDate: Prisma.FieldRef<"Inquiry", 'DateTime'>
   readonly status: Prisma.FieldRef<"Inquiry", 'InquiryStatus'>
+  readonly assignedAdvisor: Prisma.FieldRef<"Inquiry", 'String'>
+  readonly followUpDate: Prisma.FieldRef<"Inquiry", 'DateTime'>
+  readonly source: Prisma.FieldRef<"Inquiry", 'String'>
+  readonly priority: Prisma.FieldRef<"Inquiry", 'String'>
+  readonly budgetBdt: Prisma.FieldRef<"Inquiry", 'Float'>
+  readonly unitInterest: Prisma.FieldRef<"Inquiry", 'String'>
   readonly adminNotes: Prisma.FieldRef<"Inquiry", 'String'>
   readonly createdAt: Prisma.FieldRef<"Inquiry", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Inquiry", 'DateTime'>
@@ -1600,6 +2021,30 @@ export type Inquiry$propertyArgs<ExtArgs extends runtime.Types.Extensions.Intern
    */
   include?: Prisma.PropertyInclude<ExtArgs> | null
   where?: Prisma.PropertyWhereInput
+}
+
+/**
+ * Inquiry.invoices
+ */
+export type Inquiry$invoicesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Invoice
+   */
+  select?: Prisma.InvoiceSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Invoice
+   */
+  omit?: Prisma.InvoiceOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.InvoiceInclude<ExtArgs> | null
+  where?: Prisma.InvoiceWhereInput
+  orderBy?: Prisma.InvoiceOrderByWithRelationInput | Prisma.InvoiceOrderByWithRelationInput[]
+  cursor?: Prisma.InvoiceWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.InvoiceScalarFieldEnum | Prisma.InvoiceScalarFieldEnum[]
 }
 
 /**

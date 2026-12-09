@@ -29,7 +29,9 @@ export type PropertyType = (typeof PropertyType)[keyof typeof PropertyType]
 
 export const InquiryStatus = {
   NEW: 'NEW',
-  CONTACTED: 'CONTACTED',
+  VISIT_SCHEDULED: 'VISIT_SCHEDULED',
+  NEGOTIATION: 'NEGOTIATION',
+  BOOKED: 'BOOKED',
   CLOSED: 'CLOSED'
 } as const
 
@@ -43,6 +45,18 @@ export const UnitStatus = {
 } as const
 
 export type UnitStatus = (typeof UnitStatus)[keyof typeof UnitStatus]
+
+
+export const InvoiceStatus = {
+  DRAFT: 'DRAFT',
+  SENT: 'SENT',
+  PARTIAL: 'PARTIAL',
+  PAID: 'PAID',
+  OVERDUE: 'OVERDUE',
+  CANCELLED: 'CANCELLED'
+} as const
+
+export type InvoiceStatus = (typeof InvoiceStatus)[keyof typeof InvoiceStatus]
 
 
 export const AdminRole = {

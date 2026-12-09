@@ -1,28 +1,65 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { InquiryStatus, Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
+import { AdminCreateInquiryDto } from './dto/admin-create-inquiry.dto';
 import { CreateInquiryDto } from './dto/create-inquiry.dto';
 import { QueryInquiryDto } from './dto/query-inquiry.dto';
 import { UpdateInquiryStatusDto } from './dto/update-inquiry-status.dto';
+import { buildCrmAnalytics } from './inquiries-analytics.helper';
+
+const INQUIRY_INCLUDE = {
+  property: {
+    select: { id: true, title: true, slug: true },
+  },
+  invoices: {
+    select: {
+      id: true,
+      invoiceNumber: true,
+      totalBdt: true,
+      paidBdt: true,
+      status: true,
+    },
+    orderBy: { createdAt: 'desc' as const },
+  },
+} as const;
 
 @Injectable()
 export class InquiriesService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async create(dto: CreateInquiryDto) {
-    let resolvedPropertyId: string | null = null;
-    let preferredProperty = dto.preferredProperty?.trim() || null;
+  private parseOptionalDate(value: string | undefined, field: string): Date | null | undefined {
+    if (value === undefined) return undefined;
+    if (!value.trim()) return null;
+    const parsed = new Date(value);
+    if (Number.isNaN(parsed.getTime())) {
+      throw new BadRequestException(`Invalid ${field}.`);
+    }
+    return parsed;
+  }
 
-    if (dto.propertyId) {
+  private async resolvePropertyRef(propertyId?: string, preferredProperty?: string) {
+    let resolvedPropertyId: string | null = null;
+    let resolvedTitle = preferredProperty?.trim() || null;
+
+    if (propertyId?.trim()) {
       const property = await this.prisma.property.findUnique({
-        where: { id: dto.propertyId },
+        where: { id: propertyId.trim() },
         select: { id: true, title: true },
       });
       if (property) {
         resolvedPropertyId = property.id;
-        preferredProperty = preferredProperty ?? property.title;
+        resolvedTitle = resolvedTitle ?? property.title;
       }
     }
+
+    return { resolvedPropertyId, resolvedTitle };
+  }
+
+  async create(dto: CreateInquiryDto) {
+    const { resolvedPropertyId, resolvedTitle } = await this.resolvePropertyRef(
+      dto.propertyId,
+      dto.preferredProperty,
+    );
 
     return this.prisma.inquiry.create({
       data: {
@@ -30,24 +67,59 @@ export class InquiriesService {
         phone: dto.phone.trim(),
         email: dto.email?.trim() || null,
         propertyId: resolvedPropertyId,
-        preferredProperty,
+        preferredProperty: resolvedTitle,
         message: dto.message?.trim() || null,
         visitDate: dto.visitDate ? new Date(dto.visitDate) : null,
       },
-      include: {
-        property: {
-          select: { id: true, title: true, slug: true },
-        },
+      include: INQUIRY_INCLUDE,
+    });
+  }
+
+  async createFromAdmin(dto: AdminCreateInquiryDto) {
+    const { resolvedPropertyId, resolvedTitle } = await this.resolvePropertyRef(
+      dto.propertyId,
+      dto.preferredProperty,
+    );
+
+    return this.prisma.inquiry.create({
+      data: {
+        name: dto.name.trim(),
+        phone: dto.phone.trim(),
+        email: dto.email?.trim() || null,
+        propertyId: resolvedPropertyId,
+        preferredProperty: resolvedTitle,
+        unitInterest: dto.unitInterest?.trim() || null,
+        source: dto.source?.trim() || 'Walk-in',
+        priority: dto.priority ?? 'MEDIUM',
+        budgetBdt: typeof dto.budgetBdt === 'number' ? dto.budgetBdt : null,
+        status: dto.status ?? InquiryStatus.NEW,
+        assignedAdvisor: dto.assignedAdvisor?.trim() || null,
+        followUpDate: this.parseOptionalDate(dto.followUpDate, 'followUpDate') ?? null,
+        visitDate: this.parseOptionalDate(dto.visitDate, 'visitDate') ?? null,
+        message: dto.message?.trim() || null,
+        adminNotes: dto.adminNotes?.trim() || null,
       },
+      include: INQUIRY_INCLUDE,
     });
   }
 
   async findAll(query: QueryInquiryDto) {
-    const { page = 1, limit = 12, status, search } = query;
+    const { page = 1, limit = 12, status, search, advisor, priority, source } = query;
     const where: Prisma.InquiryWhereInput = {};
 
     if (status) {
       where.status = status;
+    }
+    if (priority) {
+      where.priority = priority;
+    }
+    if (source?.trim()) {
+      where.source = { equals: source.trim(), mode: 'insensitive' };
+    }
+    if (advisor === 'UNASSIGNED') {
+      where.assignedAdvisor = null;
+    } else if (advisor?.trim()) {
+      where.assignedAdvisor = { equals: advisor.trim(), mode: 'insensitive' };
     }
     if (search?.trim()) {
       const term = search.trim();
@@ -56,25 +128,34 @@ export class InquiriesService {
         { phone: { contains: term, mode: 'insensitive' } },
         { email: { contains: term, mode: 'insensitive' } },
         { preferredProperty: { contains: term, mode: 'insensitive' } },
+        { unitInterest: { contains: term, mode: 'insensitive' } },
+        { assignedAdvisor: { contains: term, mode: 'insensitive' } },
+        { source: { contains: term, mode: 'insensitive' } },
       ];
     }
 
     const skip = (page - 1) * limit;
-    const [items, total, newCount, contactedCount, closedCount] = await Promise.all([
+    const [
+      items,
+      total,
+      newCount,
+      visitScheduledCount,
+      negotiationCount,
+      bookedCount,
+      closedCount,
+    ] = await Promise.all([
       this.prisma.inquiry.findMany({
         where,
-        include: {
-          property: {
-            select: { id: true, title: true, slug: true },
-          },
-        },
+        include: INQUIRY_INCLUDE,
         orderBy: { createdAt: 'desc' },
         skip,
         take: limit,
       }),
       this.prisma.inquiry.count({ where }),
       this.prisma.inquiry.count({ where: { status: InquiryStatus.NEW } }),
-      this.prisma.inquiry.count({ where: { status: InquiryStatus.CONTACTED } }),
+      this.prisma.inquiry.count({ where: { status: InquiryStatus.VISIT_SCHEDULED } }),
+      this.prisma.inquiry.count({ where: { status: InquiryStatus.NEGOTIATION } }),
+      this.prisma.inquiry.count({ where: { status: InquiryStatus.BOOKED } }),
       this.prisma.inquiry.count({ where: { status: InquiryStatus.CLOSED } }),
     ]);
 
@@ -88,11 +169,68 @@ export class InquiriesService {
       },
       counts: {
         NEW: newCount,
-        CONTACTED: contactedCount,
+        VISIT_SCHEDULED: visitScheduledCount,
+        NEGOTIATION: negotiationCount,
+        BOOKED: bookedCount,
         CLOSED: closedCount,
-        TOTAL: newCount + contactedCount + closedCount,
+        TOTAL:
+          newCount +
+          visitScheduledCount +
+          negotiationCount +
+          bookedCount +
+          closedCount,
       },
     };
+  }
+
+  async getCrmAnalytics() {
+    const [inquiries, properties, invoices] = await Promise.all([
+      this.prisma.inquiry.findMany({
+        include: INQUIRY_INCLUDE,
+        orderBy: { createdAt: 'desc' },
+      }),
+      this.prisma.property.findMany({
+        select: {
+          id: true,
+          title: true,
+          location: true,
+          status: true,
+          type: true,
+          isFeatured: true,
+          units: {
+            select: { status: true },
+          },
+        },
+        orderBy: { createdAt: 'desc' },
+      }),
+      this.prisma.invoice.findMany({
+        select: {
+          totalBdt: true,
+          paidBdt: true,
+          status: true,
+        },
+      }),
+    ]);
+
+    return buildCrmAnalytics(inquiries, properties, invoices);
+  }
+
+  async findOne(id: string) {
+    const inquiry = await this.prisma.inquiry.findUnique({
+      where: { id },
+      include: {
+        property: {
+          select: { id: true, title: true, slug: true, location: true },
+        },
+        invoices: {
+          orderBy: { createdAt: 'desc' },
+        },
+      },
+    });
+    if (!inquiry) {
+      throw new NotFoundException(`Inquiry "${id}" not found.`);
+    }
+    return inquiry;
   }
 
   async updateStatus(id: string, dto: UpdateInquiryStatusDto) {
@@ -101,17 +239,51 @@ export class InquiriesService {
       throw new NotFoundException(`Inquiry "${id}" not found.`);
     }
 
+    const data: Prisma.InquiryUpdateInput = {};
+    if (dto.name !== undefined && dto.name.trim()) data.name = dto.name.trim();
+    if (dto.phone !== undefined && dto.phone.trim()) data.phone = dto.phone.trim();
+    if (dto.email !== undefined) data.email = dto.email.trim() || null;
+    if (dto.unitInterest !== undefined) data.unitInterest = dto.unitInterest.trim() || null;
+    if (dto.source !== undefined && dto.source.trim()) data.source = dto.source.trim();
+    if (dto.priority !== undefined) data.priority = dto.priority;
+    if (dto.budgetBdt !== undefined) data.budgetBdt = dto.budgetBdt;
+    if (dto.status !== undefined) data.status = dto.status;
+    if (dto.message !== undefined) data.message = dto.message.trim() || null;
+    if (dto.adminNotes !== undefined) data.adminNotes = dto.adminNotes.trim() || null;
+    if (dto.assignedAdvisor !== undefined) {
+      data.assignedAdvisor = dto.assignedAdvisor.trim() || null;
+    }
+
+    const followUp = this.parseOptionalDate(dto.followUpDate, 'followUpDate');
+    if (followUp !== undefined) data.followUpDate = followUp;
+
+    const visit = this.parseOptionalDate(dto.visitDate, 'visitDate');
+    if (visit !== undefined) data.visitDate = visit;
+
+    if (dto.propertyId !== undefined) {
+      if (!dto.propertyId.trim()) {
+        data.property = { disconnect: true };
+        if (dto.preferredProperty !== undefined) {
+          data.preferredProperty = dto.preferredProperty.trim() || null;
+        }
+      } else {
+        const { resolvedPropertyId, resolvedTitle } = await this.resolvePropertyRef(
+          dto.propertyId,
+          dto.preferredProperty,
+        );
+        if (resolvedPropertyId) {
+          data.property = { connect: { id: resolvedPropertyId } };
+        }
+        data.preferredProperty = resolvedTitle;
+      }
+    } else if (dto.preferredProperty !== undefined) {
+      data.preferredProperty = dto.preferredProperty.trim() || null;
+    }
+
     return this.prisma.inquiry.update({
       where: { id },
-      data: {
-        status: dto.status,
-        ...(dto.adminNotes !== undefined ? { adminNotes: dto.adminNotes } : {}),
-      },
-      include: {
-        property: {
-          select: { id: true, title: true, slug: true },
-        },
-      },
+      data,
+      include: INQUIRY_INCLUDE,
     });
   }
 

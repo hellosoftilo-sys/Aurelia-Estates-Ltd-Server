@@ -54,6 +54,7 @@ export const ModelName = {
   AdminUser: 'AdminUser',
   Property: 'Property',
   Inquiry: 'Inquiry',
+  Invoice: 'Invoice',
   PropertyUnit: 'PropertyUnit',
   ConstructionMilestone: 'ConstructionMilestone',
   CompanyInfo: 'CompanyInfo'
@@ -131,12 +132,49 @@ export const InquiryScalarFieldEnum = {
   message: 'message',
   visitDate: 'visitDate',
   status: 'status',
+  assignedAdvisor: 'assignedAdvisor',
+  followUpDate: 'followUpDate',
+  source: 'source',
+  priority: 'priority',
+  budgetBdt: 'budgetBdt',
+  unitInterest: 'unitInterest',
   adminNotes: 'adminNotes',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
 
 export type InquiryScalarFieldEnum = (typeof InquiryScalarFieldEnum)[keyof typeof InquiryScalarFieldEnum]
+
+
+export const InvoiceScalarFieldEnum = {
+  id: 'id',
+  invoiceNumber: 'invoiceNumber',
+  inquiryId: 'inquiryId',
+  propertyId: 'propertyId',
+  clientName: 'clientName',
+  clientPhone: 'clientPhone',
+  clientEmail: 'clientEmail',
+  clientAddress: 'clientAddress',
+  projectTitle: 'projectTitle',
+  unitCode: 'unitCode',
+  issueDate: 'issueDate',
+  dueDate: 'dueDate',
+  items: 'items',
+  subtotalBdt: 'subtotalBdt',
+  discountBdt: 'discountBdt',
+  taxPercent: 'taxPercent',
+  taxAmountBdt: 'taxAmountBdt',
+  totalBdt: 'totalBdt',
+  paidBdt: 'paidBdt',
+  status: 'status',
+  paymentMethod: 'paymentMethod',
+  paymentRef: 'paymentRef',
+  notes: 'notes',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type InvoiceScalarFieldEnum = (typeof InvoiceScalarFieldEnum)[keyof typeof InvoiceScalarFieldEnum]
 
 
 export const PropertyUnitScalarFieldEnum = {
@@ -216,6 +254,13 @@ export const SortOrder = {
 export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder]
 
 
+export const JsonNullValueInput = {
+  JsonNull: JsonNull
+} as const
+
+export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
+
+
 export const QueryMode = {
   default: 'default',
   insensitive: 'insensitive'
@@ -230,4 +275,13 @@ export const NullsOrder = {
 } as const
 
 export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
+
+
+export const JsonNullValueFilter = {
+  DbNull: DbNull,
+  JsonNull: JsonNull,
+  AnyNull: AnyNull
+} as const
+
+export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof JsonNullValueFilter]
 
