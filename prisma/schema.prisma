@@ -26,6 +26,12 @@ enum InquiryStatus {
   CLOSED
 }
 
+enum UnitStatus {
+  AVAILABLE
+  RESERVED
+  SOLD
+}
+
 enum AdminRole {
   SUPER_ADMIN
   ADMIN
@@ -69,7 +75,9 @@ model Property {
   isFeatured     Boolean        @default(false)
   createdAt      DateTime       @default(now())
   updatedAt      DateTime       @updatedAt
-  inquiries      Inquiry[]
+  inquiries              Inquiry[]
+  units                  PropertyUnit[]
+  constructionMilestones ConstructionMilestone[]
 
   @@index([status])
   @@index([type])
@@ -96,6 +104,53 @@ model Inquiry {
   @@index([status])
   @@index([propertyId])
   @@index([createdAt])
+}
+
+model PropertyUnit {
+  id            String     @id @default(cuid())
+  propertyId    String
+  floorNumber   Int
+  floorLabel    String
+  unitCode      String
+  unitType      String
+  sizeSqft      Int
+  sizeLabel     String
+  facing        String
+  bedrooms      Int?
+  bathrooms     Int?
+  parkingBays   Int        @default(2)
+  pricePerSqft  Int?
+  totalPriceBdt Float?
+  priceLabel    String
+  status        UnitStatus @default(AVAILABLE)
+  notes         String?
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+
+  property Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+
+  @@unique([propertyId, unitCode])
+  @@index([propertyId, floorNumber])
+  @@index([status])
+}
+
+model ConstructionMilestone {
+  id          String   @id @default(cuid())
+  propertyId  String
+  phaseOrder  Int
+  phaseName   String
+  percentage  Int      @default(0)
+  statusLabel String
+  updateDate  String
+  summary     String   @db.Text
+  imageUrl    String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  property Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+
+  @@unique([propertyId, phaseOrder])
+  @@index([propertyId, phaseOrder])
 }
 
 model CompanyInfo {

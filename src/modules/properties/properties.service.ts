@@ -2,9 +2,13 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '../../generated/prisma/client';
 import { slugify } from '../../common/utils/slugify.util';
 import { PrismaService } from '../../prisma/prisma.service';
+import { CreateConstructionMilestoneDto } from './dto/create-construction-milestone.dto';
 import { CreatePropertyDto } from './dto/create-property.dto';
+import { CreatePropertyUnitDto } from './dto/create-property-unit.dto';
 import { QueryPropertyDto } from './dto/query-property.dto';
+import { UpdateConstructionMilestoneDto } from './dto/update-construction-milestone.dto';
 import { UpdatePropertyDto } from './dto/update-property.dto';
+import { UpdatePropertyUnitDto } from './dto/update-property-unit.dto';
 
 @Injectable()
 export class PropertiesService {
@@ -75,6 +79,14 @@ export class PropertiesService {
     const property = await this.prisma.property.findFirst({
       where: {
         OR: [{ slug: identifier }, { id: identifier }],
+      },
+      include: {
+        units: {
+          orderBy: [{ floorNumber: 'desc' }, { unitCode: 'asc' }],
+        },
+        constructionMilestones: {
+          orderBy: { phaseOrder: 'asc' },
+        },
       },
     });
     if (!property) {
@@ -158,5 +170,175 @@ export class PropertiesService {
     const existing = await this.findBySlugOrId(id);
     await this.prisma.property.delete({ where: { id: existing.id } });
     return { id: existing.id, deleted: true };
+  }
+
+  async getUnitsForProperty(identifier: string) {
+    const property = await this.findBySlugOrId(identifier);
+    const units = await this.prisma.propertyUnit.findMany({
+      where: { propertyId: property.id },
+      orderBy: [{ floorNumber: 'desc' }, { unitCode: 'asc' }],
+    });
+
+    const summary = {
+      total: units.length,
+      available: units.filter((u) => u.status === 'AVAILABLE').length,
+      reserved: units.filter((u) => u.status === 'RESERVED').length,
+      sold: units.filter((u) => u.status === 'SOLD').length,
+    };
+
+    return { units, summary };
+  }
+
+  async createUnit(propertyId: string, dto: CreatePropertyUnitDto) {
+    const property = await this.findBySlugOrId(propertyId);
+    return this.prisma.propertyUnit.create({
+      data: {
+        propertyId: property.id,
+        floorNumber: dto.floorNumber,
+        floorLabel: dto.floorLabel,
+        unitCode: dto.unitCode.trim(),
+        unitType: dto.unitType,
+        sizeSqft: dto.sizeSqft,
+        sizeLabel: dto.sizeLabel,
+        facing: dto.facing,
+        bedrooms: dto.bedrooms ?? null,
+        bathrooms: dto.bathrooms ?? null,
+        parkingBays: dto.parkingBays ?? 2,
+        pricePerSqft: dto.pricePerSqft ?? null,
+        totalPriceBdt: dto.totalPriceBdt ?? null,
+        priceLabel: dto.priceLabel,
+        status: dto.status ?? 'AVAILABLE',
+        notes: dto.notes ?? null,
+      },
+    });
+  }
+
+  async updateUnit(propertyId: string, unitId: string, dto: UpdatePropertyUnitDto) {
+    const property = await this.findBySlugOrId(propertyId);
+    const existing = await this.prisma.propertyUnit.findFirst({
+      where: { id: unitId, propertyId: property.id },
+    });
+    if (!existing) {
+      throw new NotFoundException(`Unit "${unitId}" not found for property "${property.id}".`);
+    }
+    return this.prisma.propertyUnit.update({
+      where: { id: existing.id },
+      data: {
+        ...dto,
+        ...(dto.unitCode ? { unitCode: dto.unitCode.trim() } : {}),
+      },
+    });
+  }
+
+  async removeUnit(propertyId: string, unitId: string) {
+    const property = await this.findBySlugOrId(propertyId);
+    const existing = await this.prisma.propertyUnit.findFirst({
+      where: { id: unitId, propertyId: property.id },
+    });
+    if (!existing) {
+      throw new NotFoundException(`Unit "${unitId}" not found for property "${property.id}".`);
+    }
+    await this.prisma.propertyUnit.delete({ where: { id: existing.id } });
+    return { id: existing.id, deleted: true };
+  }
+
+  async getProgressForProperty(identifier: string) {
+    const property = await this.findBySlugOrId(identifier);
+    const milestones = await this.prisma.constructionMilestone.findMany({
+      where: { propertyId: property.id },
+      orderBy: { phaseOrder: 'asc' },
+    });
+    const overallPercentage =
+      milestones.length > 0
+        ? Math.round(
+            milestones.reduce((sum, item) => sum + item.percentage, 0) / milestones.length,
+          )
+        : 0;
+    return { milestones, overallPercentage };
+  }
+
+  async createMilestone(propertyId: string, dto: CreateConstructionMilestoneDto) {
+    const property = await this.findBySlugOrId(propertyId);
+    return this.prisma.constructionMilestone.create({
+      data: {
+        propertyId: property.id,
+        phaseOrder: dto.phaseOrder,
+        phaseName: dto.phaseName.trim(),
+        percentage: dto.percentage,
+        statusLabel: dto.statusLabel.trim(),
+        updateDate: dto.updateDate.trim(),
+        summary: dto.summary.trim(),
+        imageUrl: dto.imageUrl?.trim() || null,
+      },
+    });
+  }
+
+  async updateMilestone(
+    propertyId: string,
+    milestoneId: string,
+    dto: UpdateConstructionMilestoneDto,
+  ) {
+    const property = await this.findBySlugOrId(propertyId);
+    const existing = await this.prisma.constructionMilestone.findFirst({
+      where: { id: milestoneId, propertyId: property.id },
+    });
+    if (!existing) {
+      throw new NotFoundException(
+        `Construction milestone "${milestoneId}" not found for property "${property.id}".`,
+      );
+    }
+    return this.prisma.constructionMilestone.update({
+      where: { id: existing.id },
+      data: {
+        ...dto,
+        ...(dto.phaseName ? { phaseName: dto.phaseName.trim() } : {}),
+        ...(dto.statusLabel ? { statusLabel: dto.statusLabel.trim() } : {}),
+        ...(dto.updateDate ? { updateDate: dto.updateDate.trim() } : {}),
+        ...(dto.summary ? { summary: dto.summary.trim() } : {}),
+      },
+    });
+  }
+
+  async removeMilestone(propertyId: string, milestoneId: string) {
+    const property = await this.findBySlugOrId(propertyId);
+    const existing = await this.prisma.constructionMilestone.findFirst({
+      where: { id: milestoneId, propertyId: property.id },
+    });
+    if (!existing) {
+      throw new NotFoundException(
+        `Construction milestone "${milestoneId}" not found for property "${property.id}".`,
+      );
+    }
+    await this.prisma.constructionMilestone.delete({ where: { id: existing.id } });
+    return { id: existing.id, deleted: true };
+  }
+
+  async findRelated(identifier: string, limit = 3) {
+    const current = await this.findBySlugOrId(identifier);
+    const candidates = await this.prisma.property.findMany({
+      where: { NOT: { id: current.id } },
+      orderBy: [{ isFeatured: 'desc' }, { createdAt: 'desc' }],
+    });
+
+    const scored = candidates.map((candidate) => {
+      let score = 0;
+      if (candidate.type === current.type) score += 50;
+      if (candidate.location.toLowerCase() === current.location.toLowerCase()) score += 25;
+      if (candidate.status === current.status) score += 15;
+      if (
+        current.pricePerSqft &&
+        candidate.pricePerSqft &&
+        Math.abs(candidate.pricePerSqft - current.pricePerSqft) / current.pricePerSqft <= 0.25
+      ) {
+        score += 10;
+      }
+      if (candidate.isFeatured) score += 5;
+      return { candidate, score };
+    });
+
+    return scored
+      .sort((a, b) => b.score - a.score)
+      .slice(0, limit)
+      .map((entry) => entry.candidate);
   }
 }

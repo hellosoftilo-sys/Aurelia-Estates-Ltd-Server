@@ -9,6 +9,8 @@ import {
   PropertyStatus,
   PropertyType,
 } from '../src/generated/prisma/client';
+import { seedConstructionMilestones } from './seed-progress';
+import { seedPropertyUnits } from './seed-units';
 
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
@@ -592,7 +594,11 @@ async function main() {
     }
   }
 
-  console.log(`Seed completed: ${createdProperties.length} flagship properties synced.`);
+  const totalUnits = await seedPropertyUnits(prisma, createdProperties);
+  const totalMilestones = await seedConstructionMilestones(prisma, createdProperties);
+  console.log(
+    `Seed completed: ${createdProperties.length} flagship properties, ${totalUnits} units & ${totalMilestones} construction milestones synced.`,
+  );
 }
 
 main()

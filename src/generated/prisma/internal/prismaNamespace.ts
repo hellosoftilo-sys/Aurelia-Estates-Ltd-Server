@@ -400,6 +400,8 @@ export const ModelName = {
   AdminUser: 'AdminUser',
   Property: 'Property',
   Inquiry: 'Inquiry',
+  PropertyUnit: 'PropertyUnit',
+  ConstructionMilestone: 'ConstructionMilestone',
   CompanyInfo: 'CompanyInfo'
 } as const
 
@@ -416,7 +418,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "adminUser" | "property" | "inquiry" | "companyInfo"
+    modelProps: "adminUser" | "property" | "inquiry" | "propertyUnit" | "constructionMilestone" | "companyInfo"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -642,6 +644,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    PropertyUnit: {
+      payload: Prisma.$PropertyUnitPayload<ExtArgs>
+      fields: Prisma.PropertyUnitFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PropertyUnitFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PropertyUnitPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PropertyUnitFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PropertyUnitPayload>
+        }
+        findFirst: {
+          args: Prisma.PropertyUnitFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PropertyUnitPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PropertyUnitFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PropertyUnitPayload>
+        }
+        findMany: {
+          args: Prisma.PropertyUnitFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PropertyUnitPayload>[]
+        }
+        create: {
+          args: Prisma.PropertyUnitCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PropertyUnitPayload>
+        }
+        createMany: {
+          args: Prisma.PropertyUnitCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.PropertyUnitCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PropertyUnitPayload>[]
+        }
+        delete: {
+          args: Prisma.PropertyUnitDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PropertyUnitPayload>
+        }
+        update: {
+          args: Prisma.PropertyUnitUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PropertyUnitPayload>
+        }
+        deleteMany: {
+          args: Prisma.PropertyUnitDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PropertyUnitUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PropertyUnitUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PropertyUnitPayload>[]
+        }
+        upsert: {
+          args: Prisma.PropertyUnitUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PropertyUnitPayload>
+        }
+        aggregate: {
+          args: Prisma.PropertyUnitAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePropertyUnit>
+        }
+        groupBy: {
+          args: Prisma.PropertyUnitGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PropertyUnitGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PropertyUnitCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PropertyUnitCountAggregateOutputType> | number
+        }
+      }
+    }
+    ConstructionMilestone: {
+      payload: Prisma.$ConstructionMilestonePayload<ExtArgs>
+      fields: Prisma.ConstructionMilestoneFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ConstructionMilestoneFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConstructionMilestonePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ConstructionMilestoneFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConstructionMilestonePayload>
+        }
+        findFirst: {
+          args: Prisma.ConstructionMilestoneFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConstructionMilestonePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ConstructionMilestoneFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConstructionMilestonePayload>
+        }
+        findMany: {
+          args: Prisma.ConstructionMilestoneFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConstructionMilestonePayload>[]
+        }
+        create: {
+          args: Prisma.ConstructionMilestoneCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConstructionMilestonePayload>
+        }
+        createMany: {
+          args: Prisma.ConstructionMilestoneCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ConstructionMilestoneCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConstructionMilestonePayload>[]
+        }
+        delete: {
+          args: Prisma.ConstructionMilestoneDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConstructionMilestonePayload>
+        }
+        update: {
+          args: Prisma.ConstructionMilestoneUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConstructionMilestonePayload>
+        }
+        deleteMany: {
+          args: Prisma.ConstructionMilestoneDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ConstructionMilestoneUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ConstructionMilestoneUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConstructionMilestonePayload>[]
+        }
+        upsert: {
+          args: Prisma.ConstructionMilestoneUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ConstructionMilestonePayload>
+        }
+        aggregate: {
+          args: Prisma.ConstructionMilestoneAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateConstructionMilestone>
+        }
+        groupBy: {
+          args: Prisma.ConstructionMilestoneGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ConstructionMilestoneGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ConstructionMilestoneCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ConstructionMilestoneCountAggregateOutputType> | number
+        }
+      }
+    }
     CompanyInfo: {
       payload: Prisma.$CompanyInfoPayload<ExtArgs>
       fields: Prisma.CompanyInfoFieldRefs
@@ -819,6 +969,48 @@ export const InquiryScalarFieldEnum = {
 export type InquiryScalarFieldEnum = (typeof InquiryScalarFieldEnum)[keyof typeof InquiryScalarFieldEnum]
 
 
+export const PropertyUnitScalarFieldEnum = {
+  id: 'id',
+  propertyId: 'propertyId',
+  floorNumber: 'floorNumber',
+  floorLabel: 'floorLabel',
+  unitCode: 'unitCode',
+  unitType: 'unitType',
+  sizeSqft: 'sizeSqft',
+  sizeLabel: 'sizeLabel',
+  facing: 'facing',
+  bedrooms: 'bedrooms',
+  bathrooms: 'bathrooms',
+  parkingBays: 'parkingBays',
+  pricePerSqft: 'pricePerSqft',
+  totalPriceBdt: 'totalPriceBdt',
+  priceLabel: 'priceLabel',
+  status: 'status',
+  notes: 'notes',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PropertyUnitScalarFieldEnum = (typeof PropertyUnitScalarFieldEnum)[keyof typeof PropertyUnitScalarFieldEnum]
+
+
+export const ConstructionMilestoneScalarFieldEnum = {
+  id: 'id',
+  propertyId: 'propertyId',
+  phaseOrder: 'phaseOrder',
+  phaseName: 'phaseName',
+  percentage: 'percentage',
+  statusLabel: 'statusLabel',
+  updateDate: 'updateDate',
+  summary: 'summary',
+  imageUrl: 'imageUrl',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ConstructionMilestoneScalarFieldEnum = (typeof ConstructionMilestoneScalarFieldEnum)[keyof typeof ConstructionMilestoneScalarFieldEnum]
+
+
 export const CompanyInfoScalarFieldEnum = {
   id: 'id',
   companyName: 'companyName',
@@ -994,6 +1186,20 @@ export type EnumInquiryStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$Pr
 export type ListEnumInquiryStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'InquiryStatus[]'>
     
 
+
+/**
+ * Reference to a field of type 'UnitStatus'
+ */
+export type EnumUnitStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'UnitStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'UnitStatus[]'
+ */
+export type ListEnumUnitStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'UnitStatus[]'>
+    
+
 /**
  * Batch Payload for updateMany & deleteMany & createMany
  */
@@ -1148,6 +1354,8 @@ export type GlobalOmitConfig = {
   adminUser?: Prisma.AdminUserOmit
   property?: Prisma.PropertyOmit
   inquiry?: Prisma.InquiryOmit
+  propertyUnit?: Prisma.PropertyUnitOmit
+  constructionMilestone?: Prisma.ConstructionMilestoneOmit
   companyInfo?: Prisma.CompanyInfoOmit
 }
 

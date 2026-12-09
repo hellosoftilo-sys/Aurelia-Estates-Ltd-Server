@@ -55,6 +55,16 @@ export type Property = Prisma.PropertyModel
  */
 export type Inquiry = Prisma.InquiryModel
 /**
+ * Model PropertyUnit
+ * 
+ */
+export type PropertyUnit = Prisma.PropertyUnitModel
+/**
+ * Model ConstructionMilestone
+ * 
+ */
+export type ConstructionMilestone = Prisma.ConstructionMilestoneModel
+/**
  * Model CompanyInfo
  * 
  */

@@ -36,6 +36,15 @@ export const InquiryStatus = {
 export type InquiryStatus = (typeof InquiryStatus)[keyof typeof InquiryStatus]
 
 
+export const UnitStatus = {
+  AVAILABLE: 'AVAILABLE',
+  RESERVED: 'RESERVED',
+  SOLD: 'SOLD'
+} as const
+
+export type UnitStatus = (typeof UnitStatus)[keyof typeof UnitStatus]
+
+
 export const AdminRole = {
   SUPER_ADMIN: 'SUPER_ADMIN',
   ADMIN: 'ADMIN'

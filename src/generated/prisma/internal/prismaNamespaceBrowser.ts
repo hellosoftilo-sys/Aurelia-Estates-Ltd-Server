@@ -54,6 +54,8 @@ export const ModelName = {
   AdminUser: 'AdminUser',
   Property: 'Property',
   Inquiry: 'Inquiry',
+  PropertyUnit: 'PropertyUnit',
+  ConstructionMilestone: 'ConstructionMilestone',
   CompanyInfo: 'CompanyInfo'
 } as const
 
@@ -135,6 +137,48 @@ export const InquiryScalarFieldEnum = {
 } as const
 
 export type InquiryScalarFieldEnum = (typeof InquiryScalarFieldEnum)[keyof typeof InquiryScalarFieldEnum]
+
+
+export const PropertyUnitScalarFieldEnum = {
+  id: 'id',
+  propertyId: 'propertyId',
+  floorNumber: 'floorNumber',
+  floorLabel: 'floorLabel',
+  unitCode: 'unitCode',
+  unitType: 'unitType',
+  sizeSqft: 'sizeSqft',
+  sizeLabel: 'sizeLabel',
+  facing: 'facing',
+  bedrooms: 'bedrooms',
+  bathrooms: 'bathrooms',
+  parkingBays: 'parkingBays',
+  pricePerSqft: 'pricePerSqft',
+  totalPriceBdt: 'totalPriceBdt',
+  priceLabel: 'priceLabel',
+  status: 'status',
+  notes: 'notes',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PropertyUnitScalarFieldEnum = (typeof PropertyUnitScalarFieldEnum)[keyof typeof PropertyUnitScalarFieldEnum]
+
+
+export const ConstructionMilestoneScalarFieldEnum = {
+  id: 'id',
+  propertyId: 'propertyId',
+  phaseOrder: 'phaseOrder',
+  phaseName: 'phaseName',
+  percentage: 'percentage',
+  statusLabel: 'statusLabel',
+  updateDate: 'updateDate',
+  summary: 'summary',
+  imageUrl: 'imageUrl',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ConstructionMilestoneScalarFieldEnum = (typeof ConstructionMilestoneScalarFieldEnum)[keyof typeof ConstructionMilestoneScalarFieldEnum]
 
 
 export const CompanyInfoScalarFieldEnum = {

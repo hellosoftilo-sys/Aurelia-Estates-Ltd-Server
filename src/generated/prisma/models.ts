@@ -11,5 +11,7 @@
 export type * from './models/AdminUser'
 export type * from './models/Property'
 export type * from './models/Inquiry'
+export type * from './models/PropertyUnit'
+export type * from './models/ConstructionMilestone'
 export type * from './models/CompanyInfo'
 export type * from './commonInputTypes'
