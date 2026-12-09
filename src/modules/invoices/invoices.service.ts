@@ -10,6 +10,7 @@ import { CreateInvoiceDto, type InvoiceLineItemDto } from './dto/create-invoice.
 import { QueryInvoiceDto } from './dto/query-invoice.dto';
 import { RecordPaymentDto } from './dto/record-payment.dto';
 import { UpdateInvoiceDto } from './dto/update-invoice.dto';
+import { syncUnitAndLeadAllocation } from './unit-allocation.helper';
 
 const INVOICE_INCLUDE = {
   property: {
@@ -195,7 +196,7 @@ export class InvoicesService {
     const paidBdt = Math.max(0, Number(dto.paidBdt ?? 0));
     const status = this.resolveStatus(dto.status, totals.totalBdt, paidBdt);
 
-    return this.prisma.invoice.create({
+    const created = await this.prisma.invoice.create({
       data: {
         invoiceNumber,
         inquiryId: dto.inquiryId?.trim() || null,
@@ -222,6 +223,15 @@ export class InvoicesService {
       },
       include: INVOICE_INCLUDE,
     });
+
+    await syncUnitAndLeadAllocation(this.prisma, {
+      propertyId: created.propertyId,
+      unitCode: created.unitCode,
+      inquiryId: created.inquiryId,
+      markUnitSold: dto.markUnitSold,
+    });
+
+    return created;
   }
 
   async update(id: string, dto: UpdateInvoiceDto) {
@@ -274,11 +284,28 @@ export class InvoicesService {
         : { disconnect: true };
     }
 
-    return this.prisma.invoice.update({
+    const updated = await this.prisma.invoice.update({
       where: { id },
       data,
       include: INVOICE_INCLUDE,
     });
+
+    if (existing.propertyId !== updated.propertyId || existing.unitCode !== updated.unitCode) {
+      await syncUnitAndLeadAllocation(this.prisma, {
+        propertyId: existing.propertyId,
+        unitCode: existing.unitCode,
+        inquiryId: null,
+      });
+    }
+
+    await syncUnitAndLeadAllocation(this.prisma, {
+      propertyId: updated.propertyId,
+      unitCode: updated.unitCode,
+      inquiryId: updated.inquiryId,
+      markUnitSold: dto.markUnitSold,
+    });
+
+    return updated;
   }
 
   async recordPayment(id: string, dto: RecordPaymentDto) {
@@ -291,7 +318,7 @@ export class InvoicesService {
     const nextStatus =
       nextPaid >= existing.totalBdt ? InvoiceStatus.PAID : InvoiceStatus.PARTIAL;
 
-    return this.prisma.invoice.update({
+    const updated = await this.prisma.invoice.update({
       where: { id },
       data: {
         paidBdt: nextPaid,
@@ -302,6 +329,15 @@ export class InvoicesService {
       },
       include: INVOICE_INCLUDE,
     });
+
+    await syncUnitAndLeadAllocation(this.prisma, {
+      propertyId: updated.propertyId,
+      unitCode: updated.unitCode,
+      inquiryId: updated.inquiryId,
+      markUnitSold: dto.markUnitSold,
+    });
+
+    return updated;
   }
 
   async remove(id: string) {
@@ -310,6 +346,11 @@ export class InvoicesService {
       throw new NotFoundException(`Invoice "${id}" not found.`);
     }
     await this.prisma.invoice.delete({ where: { id } });
+    await syncUnitAndLeadAllocation(this.prisma, {
+      propertyId: existing.propertyId,
+      unitCode: existing.unitCode,
+      inquiryId: existing.inquiryId,
+    });
     return { id, deleted: true };
   }
 }

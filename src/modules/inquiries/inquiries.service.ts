@@ -1,5 +1,5 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
-import { InquiryStatus, Prisma } from '../../generated/prisma/client';
+import { InquiryStatus, InvoiceStatus, Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import { AdminCreateInquiryDto } from './dto/admin-create-inquiry.dto';
 import { CreateInquiryDto } from './dto/create-inquiry.dto';
@@ -230,7 +230,40 @@ export class InquiriesService {
     if (!inquiry) {
       throw new NotFoundException(`Inquiry "${id}" not found.`);
     }
-    return inquiry;
+
+    const activeInvoiceWithUnit = inquiry.invoices.find(
+      (inv) => inv.status !== InvoiceStatus.CANCELLED && Boolean(inv.unitCode?.trim()),
+    );
+    const candidateCode =
+      activeInvoiceWithUnit?.unitCode?.trim() ||
+      inquiry.unitInterest?.split('•')[0]?.trim() ||
+      '';
+
+    let allocatedUnit = null;
+    if (inquiry.propertyId && candidateCode) {
+      allocatedUnit = await this.prisma.propertyUnit.findFirst({
+        where: {
+          propertyId: inquiry.propertyId,
+          unitCode: { equals: candidateCode, mode: 'insensitive' },
+        },
+      });
+      if (!allocatedUnit && candidateCode.toLowerCase().startsWith('plot ')) {
+        const stripped = candidateCode.slice(5).trim();
+        if (stripped) {
+          allocatedUnit = await this.prisma.propertyUnit.findFirst({
+            where: {
+              propertyId: inquiry.propertyId,
+              unitCode: { equals: stripped, mode: 'insensitive' },
+            },
+          });
+        }
+      }
+    }
+
+    return {
+      ...inquiry,
+      allocatedUnit,
+    };
   }
 
   async updateStatus(id: string, dto: UpdateInquiryStatusDto) {
