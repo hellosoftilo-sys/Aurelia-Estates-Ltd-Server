@@ -11,8 +11,10 @@ interface InquiryRow {
   name: string;
   phone: string;
   preferredProperty: string | null;
+  unitInterest: string | null;
   status: InquiryStatus;
   assignedAdvisor: string | null;
+  visitDate: Date | null;
   followUpDate: Date | null;
   budgetBdt: number | null;
   property: { id: string; title: string; slug: string } | null;
@@ -56,6 +58,7 @@ export function buildCrmAnalytics(
   startOfToday.setHours(0, 0, 0, 0);
 
   let overdueFollowUps = 0;
+  let scheduledVisitsCount = 0;
   let pipelineValueBdt = 0;
   const projectMap = new Map<string, { projectTitle: string; slug: string | null; count: number }>();
   const advisorMap = new Map<string, { advisor: string; total: number; active: number; booked: number }>();
@@ -67,8 +70,12 @@ export function buildCrmAnalytics(
     if (!isDone && typeof inq.budgetBdt === 'number' && inq.budgetBdt > 0) {
       pipelineValueBdt += inq.budgetBdt;
     }
-    if (inq.followUpDate && inq.followUpDate < startOfToday && !isDone) {
+    const primaryReminderDate = inq.visitDate ?? inq.followUpDate;
+    if (primaryReminderDate && primaryReminderDate < startOfToday && !isDone) {
       overdueFollowUps += 1;
+    }
+    if (inq.visitDate && inq.visitDate >= startOfToday && !isDone) {
+      scheduledVisitsCount += 1;
     }
 
     const projectTitle = inq.property?.title || inq.preferredProperty || 'General Consultation';
@@ -120,6 +127,32 @@ export function buildCrmAnalytics(
       followUpDate: inq.followUpDate!.toISOString(),
       projectTitle: inq.property?.title || inq.preferredProperty || 'General Consultation',
     }));
+
+  const upcomingVisits = inquiries
+    .filter(
+      (inq) =>
+        inq.status !== InquiryStatus.CLOSED &&
+        inq.status !== InquiryStatus.BOOKED &&
+        (Boolean(inq.visitDate) || Boolean(inq.followUpDate)),
+    )
+    .map((inq) => {
+      const hasVisit = Boolean(inq.visitDate);
+      const scheduledAt = (inq.visitDate ?? inq.followUpDate)!;
+      return {
+        id: inq.id,
+        name: inq.name,
+        phone: inq.phone,
+        status: inq.status,
+        kind: hasVisit ? ('VISIT' as const) : ('FOLLOW_UP' as const),
+        scheduledDate: scheduledAt.toISOString(),
+        visitDate: inq.visitDate ? inq.visitDate.toISOString() : null,
+        followUpDate: inq.followUpDate ? inq.followUpDate.toISOString() : null,
+        unitInterest: inq.unitInterest,
+        projectTitle: inq.property?.title || inq.preferredProperty || 'General Consultation',
+      };
+    })
+    .sort((a, b) => new Date(a.scheduledDate).getTime() - new Date(b.scheduledDate).getTime())
+    .slice(0, 8);
 
   let totalUnits = 0;
   let availableUnits = 0;
@@ -180,9 +213,11 @@ export function buildCrmAnalytics(
     pipelineValueBdt,
     conversionRate,
     overdueFollowUps,
+    scheduledVisitsCount,
     leadsByProject,
     leadsByAdvisor,
     upcomingFollowUps,
+    upcomingVisits,
     inventorySummary: {
       totalUnits,
       availableUnits,

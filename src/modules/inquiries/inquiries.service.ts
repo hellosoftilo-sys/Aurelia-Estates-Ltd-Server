@@ -61,6 +61,8 @@ export class InquiriesService {
       dto.preferredProperty,
     );
 
+    const parsedVisitDate = this.parseOptionalDate(dto.visitDate, 'visitDate') ?? null;
+
     return this.prisma.inquiry.create({
       data: {
         name: dto.name.trim(),
@@ -69,7 +71,8 @@ export class InquiriesService {
         propertyId: resolvedPropertyId,
         preferredProperty: resolvedTitle,
         message: dto.message?.trim() || null,
-        visitDate: dto.visitDate ? new Date(dto.visitDate) : null,
+        visitDate: parsedVisitDate,
+        status: parsedVisitDate ? InquiryStatus.VISIT_SCHEDULED : InquiryStatus.NEW,
       },
       include: INQUIRY_INCLUDE,
     });
@@ -80,6 +83,15 @@ export class InquiriesService {
       dto.propertyId,
       dto.preferredProperty,
     );
+
+    const parsedVisitDate = this.parseOptionalDate(dto.visitDate, 'visitDate') ?? null;
+    const parsedFollowUpDate = this.parseOptionalDate(dto.followUpDate, 'followUpDate') ?? null;
+    const resolvedStatus =
+      dto.status && dto.status !== InquiryStatus.NEW
+        ? dto.status
+        : parsedVisitDate
+          ? InquiryStatus.VISIT_SCHEDULED
+          : (dto.status ?? InquiryStatus.NEW);
 
     return this.prisma.inquiry.create({
       data: {
@@ -92,10 +104,10 @@ export class InquiriesService {
         source: dto.source?.trim() || 'Walk-in',
         priority: dto.priority ?? 'MEDIUM',
         budgetBdt: typeof dto.budgetBdt === 'number' ? dto.budgetBdt : null,
-        status: dto.status ?? InquiryStatus.NEW,
+        status: resolvedStatus,
         assignedAdvisor: dto.assignedAdvisor?.trim() || null,
-        followUpDate: this.parseOptionalDate(dto.followUpDate, 'followUpDate') ?? null,
-        visitDate: this.parseOptionalDate(dto.visitDate, 'visitDate') ?? null,
+        followUpDate: parsedFollowUpDate,
+        visitDate: parsedVisitDate,
         message: dto.message?.trim() || null,
         adminNotes: dto.adminNotes?.trim() || null,
       },
@@ -291,7 +303,12 @@ export class InquiriesService {
     if (followUp !== undefined) data.followUpDate = followUp;
 
     const visit = this.parseOptionalDate(dto.visitDate, 'visitDate');
-    if (visit !== undefined) data.visitDate = visit;
+    if (visit !== undefined) {
+      data.visitDate = visit;
+      if (visit && dto.status === undefined && existing.status === InquiryStatus.NEW) {
+        data.status = InquiryStatus.VISIT_SCHEDULED;
+      }
+    }
 
     if (dto.propertyId !== undefined) {
       if (!dto.propertyId.trim()) {
