@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { MemoryCacheService } from '../../common/cache/memory-cache.module';
 import { PrismaService } from '../../prisma/prisma.service';
 import { UpdateCompanyInfoDto } from './dto/update-company-info.dto';
 
@@ -31,17 +32,26 @@ const DEFAULT_COMPANY_INFO = {
 
 @Injectable()
 export class CompanyInfoService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly cache: MemoryCacheService,
+  ) {}
 
   async getInfo() {
-    const info = await this.prisma.companyInfo.findUnique({
-      where: { id: 'default' },
-    });
-    return info ?? DEFAULT_COMPANY_INFO;
+    return this.cache.getOrSet(
+      'company:info',
+      async () => {
+        const info = await this.prisma.companyInfo.findUnique({
+          where: { id: 'default' },
+        });
+        return info ?? DEFAULT_COMPANY_INFO;
+      },
+      300_000,
+    );
   }
 
   async updateInfo(dto: UpdateCompanyInfoDto) {
-    return this.prisma.companyInfo.upsert({
+    const updated = await this.prisma.companyInfo.upsert({
       where: { id: 'default' },
       update: dto,
       create: {
@@ -49,5 +59,7 @@ export class CompanyInfoService {
         ...dto,
       },
     });
+    this.cache.invalidatePrefix('company:');
+    return updated;
   }
 }

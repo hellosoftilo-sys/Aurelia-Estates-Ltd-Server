@@ -4,6 +4,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { MemoryCacheService } from '../../common/cache/memory-cache.module';
 import { InvoiceStatus, Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import { CreateInvoiceDto, type InvoiceLineItemDto } from './dto/create-invoice.dto';
@@ -23,7 +24,15 @@ const INVOICE_INCLUDE = {
 
 @Injectable()
 export class InvoicesService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly cache: MemoryCacheService,
+  ) {}
+
+  private invalidateCaches(): void {
+    this.cache.invalidatePrefix('properties:');
+    this.cache.invalidatePrefix('analytics:');
+  }
 
   private parseDate(value: string | undefined, fallback?: Date): Date {
     if (!value || !value.trim()) {
@@ -124,7 +133,7 @@ export class InvoicesService {
     }
 
     const skip = (page - 1) * limit;
-    const [items, total, allInvoices] = await Promise.all([
+    const [items, total, groupedTotals] = await Promise.all([
       this.prisma.invoice.findMany({
         where,
         include: INVOICE_INCLUDE,
@@ -133,23 +142,27 @@ export class InvoicesService {
         take: limit,
       }),
       this.prisma.invoice.count({ where }),
-      this.prisma.invoice.findMany({
-        select: { totalBdt: true, paidBdt: true, status: true },
+      this.prisma.invoice.groupBy({
+        by: ['status'],
+        _count: { _all: true },
+        _sum: { totalBdt: true, paidBdt: true },
       }),
     ]);
 
+    let totalInvoices = 0;
     let totalBilledBdt = 0;
     let totalCollectedBdt = 0;
     let paidCount = 0;
     let overdueCount = 0;
 
-    for (const inv of allInvoices) {
-      if (inv.status !== InvoiceStatus.CANCELLED) {
-        totalBilledBdt += inv.totalBdt;
-        totalCollectedBdt += inv.paidBdt;
+    for (const row of groupedTotals) {
+      totalInvoices += row._count._all;
+      if (row.status !== InvoiceStatus.CANCELLED) {
+        totalBilledBdt += row._sum.totalBdt ?? 0;
+        totalCollectedBdt += row._sum.paidBdt ?? 0;
       }
-      if (inv.status === InvoiceStatus.PAID) paidCount += 1;
-      if (inv.status === InvoiceStatus.OVERDUE) overdueCount += 1;
+      if (row.status === InvoiceStatus.PAID) paidCount += row._count._all;
+      if (row.status === InvoiceStatus.OVERDUE) overdueCount += row._count._all;
     }
 
     return {
@@ -161,7 +174,7 @@ export class InvoicesService {
         totalPages: Math.max(1, Math.ceil(total / limit)),
       },
       summary: {
-        totalInvoices: allInvoices.length,
+        totalInvoices,
         totalBilledBdt,
         totalCollectedBdt,
         totalPendingBdt: Math.max(0, totalBilledBdt - totalCollectedBdt),
@@ -230,6 +243,7 @@ export class InvoicesService {
       inquiryId: created.inquiryId,
       markUnitSold: dto.markUnitSold,
     });
+    this.invalidateCaches();
 
     return created;
   }
@@ -304,6 +318,7 @@ export class InvoicesService {
       inquiryId: updated.inquiryId,
       markUnitSold: dto.markUnitSold,
     });
+    this.invalidateCaches();
 
     return updated;
   }
@@ -336,6 +351,7 @@ export class InvoicesService {
       inquiryId: updated.inquiryId,
       markUnitSold: dto.markUnitSold,
     });
+    this.invalidateCaches();
 
     return updated;
   }
@@ -351,6 +367,7 @@ export class InvoicesService {
       unitCode: existing.unitCode,
       inquiryId: existing.inquiryId,
     });
+    this.invalidateCaches();
     return { id, deleted: true };
   }
 }

@@ -1,4 +1,5 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { MemoryCacheService } from '../../common/cache/memory-cache.module';
 import { InquiryStatus, InvoiceStatus, Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import { AdminCreateInquiryDto } from './dto/admin-create-inquiry.dto';
@@ -25,7 +26,14 @@ const INQUIRY_INCLUDE = {
 
 @Injectable()
 export class InquiriesService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly cache: MemoryCacheService,
+  ) {}
+
+  private invalidateAnalyticsCache(): void {
+    this.cache.invalidatePrefix('analytics:');
+  }
 
   private parseOptionalDate(value: string | undefined, field: string): Date | null | undefined {
     if (value === undefined) return undefined;
@@ -63,7 +71,7 @@ export class InquiriesService {
 
     const parsedVisitDate = this.parseOptionalDate(dto.visitDate, 'visitDate') ?? null;
 
-    return this.prisma.inquiry.create({
+    const created = await this.prisma.inquiry.create({
       data: {
         name: dto.name.trim(),
         phone: dto.phone.trim(),
@@ -76,6 +84,8 @@ export class InquiriesService {
       },
       include: INQUIRY_INCLUDE,
     });
+    this.invalidateAnalyticsCache();
+    return created;
   }
 
   async createFromAdmin(dto: AdminCreateInquiryDto) {
@@ -93,7 +103,7 @@ export class InquiriesService {
           ? InquiryStatus.VISIT_SCHEDULED
           : (dto.status ?? InquiryStatus.NEW);
 
-    return this.prisma.inquiry.create({
+    const created = await this.prisma.inquiry.create({
       data: {
         name: dto.name.trim(),
         phone: dto.phone.trim(),
@@ -113,6 +123,8 @@ export class InquiriesService {
       },
       include: INQUIRY_INCLUDE,
     });
+    this.invalidateAnalyticsCache();
+    return created;
   }
 
   async findAll(query: QueryInquiryDto) {
@@ -147,15 +159,7 @@ export class InquiriesService {
     }
 
     const skip = (page - 1) * limit;
-    const [
-      items,
-      total,
-      newCount,
-      visitScheduledCount,
-      negotiationCount,
-      bookedCount,
-      closedCount,
-    ] = await Promise.all([
+    const [items, total, groupedCounts] = await Promise.all([
       this.prisma.inquiry.findMany({
         where,
         include: INQUIRY_INCLUDE,
@@ -164,12 +168,22 @@ export class InquiriesService {
         take: limit,
       }),
       this.prisma.inquiry.count({ where }),
-      this.prisma.inquiry.count({ where: { status: InquiryStatus.NEW } }),
-      this.prisma.inquiry.count({ where: { status: InquiryStatus.VISIT_SCHEDULED } }),
-      this.prisma.inquiry.count({ where: { status: InquiryStatus.NEGOTIATION } }),
-      this.prisma.inquiry.count({ where: { status: InquiryStatus.BOOKED } }),
-      this.prisma.inquiry.count({ where: { status: InquiryStatus.CLOSED } }),
+      this.prisma.inquiry.groupBy({
+        by: ['status'],
+        _count: { _all: true },
+      }),
     ]);
+
+    const countsByStatus: Record<InquiryStatus, number> = {
+      NEW: 0,
+      VISIT_SCHEDULED: 0,
+      NEGOTIATION: 0,
+      BOOKED: 0,
+      CLOSED: 0,
+    };
+    for (const row of groupedCounts) {
+      countsByStatus[row.status] = row._count._all;
+    }
 
     return {
       items,
@@ -180,51 +194,67 @@ export class InquiriesService {
         totalPages: Math.max(1, Math.ceil(total / limit)),
       },
       counts: {
-        NEW: newCount,
-        VISIT_SCHEDULED: visitScheduledCount,
-        NEGOTIATION: negotiationCount,
-        BOOKED: bookedCount,
-        CLOSED: closedCount,
+        ...countsByStatus,
         TOTAL:
-          newCount +
-          visitScheduledCount +
-          negotiationCount +
-          bookedCount +
-          closedCount,
+          countsByStatus.NEW +
+          countsByStatus.VISIT_SCHEDULED +
+          countsByStatus.NEGOTIATION +
+          countsByStatus.BOOKED +
+          countsByStatus.CLOSED,
       },
     };
   }
 
   async getCrmAnalytics() {
-    const [inquiries, properties, invoices] = await Promise.all([
-      this.prisma.inquiry.findMany({
-        include: INQUIRY_INCLUDE,
-        orderBy: { createdAt: 'desc' },
-      }),
-      this.prisma.property.findMany({
-        select: {
-          id: true,
-          title: true,
-          location: true,
-          status: true,
-          type: true,
-          isFeatured: true,
-          units: {
-            select: { status: true },
-          },
-        },
-        orderBy: { createdAt: 'desc' },
-      }),
-      this.prisma.invoice.findMany({
-        select: {
-          totalBdt: true,
-          paidBdt: true,
-          status: true,
-        },
-      }),
-    ]);
+    return this.cache.getOrSet(
+      'analytics:crm',
+      async () => {
+        const [inquiries, properties, invoices] = await Promise.all([
+          this.prisma.inquiry.findMany({
+            select: {
+              id: true,
+              name: true,
+              phone: true,
+              preferredProperty: true,
+              unitInterest: true,
+              status: true,
+              assignedAdvisor: true,
+              visitDate: true,
+              followUpDate: true,
+              budgetBdt: true,
+              property: {
+                select: { id: true, title: true, slug: true },
+              },
+            },
+            orderBy: { createdAt: 'desc' },
+          }),
+          this.prisma.property.findMany({
+            select: {
+              id: true,
+              title: true,
+              location: true,
+              status: true,
+              type: true,
+              isFeatured: true,
+              units: {
+                select: { status: true },
+              },
+            },
+            orderBy: { createdAt: 'desc' },
+          }),
+          this.prisma.invoice.findMany({
+            select: {
+              totalBdt: true,
+              paidBdt: true,
+              status: true,
+            },
+          }),
+        ]);
 
-    return buildCrmAnalytics(inquiries, properties, invoices);
+        return buildCrmAnalytics(inquiries, properties, invoices);
+      },
+      15_000,
+    );
   }
 
   async findOne(id: string) {
@@ -330,19 +360,25 @@ export class InquiriesService {
       data.preferredProperty = dto.preferredProperty.trim() || null;
     }
 
-    return this.prisma.inquiry.update({
+    const updated = await this.prisma.inquiry.update({
       where: { id },
       data,
       include: INQUIRY_INCLUDE,
     });
+    this.invalidateAnalyticsCache();
+    return updated;
   }
 
   async remove(id: string) {
-    const existing = await this.prisma.inquiry.findUnique({ where: { id } });
+    const existing = await this.prisma.inquiry.findUnique({
+      where: { id },
+      select: { id: true },
+    });
     if (!existing) {
       throw new NotFoundException(`Inquiry "${id}" not found.`);
     }
     await this.prisma.inquiry.delete({ where: { id } });
+    this.invalidateAnalyticsCache();
     return { id, deleted: true };
   }
 }

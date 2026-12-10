@@ -95,6 +95,10 @@ model Property {
   @@index([type])
   @@index([location])
   @@index([isFeatured])
+  @@index([createdAt(sort: Desc)])
+  @@index([isFeatured, createdAt(sort: Desc)])
+  @@index([status, type, isFeatured, createdAt(sort: Desc)])
+  @@index([type, location, status])
 }
 
 model Inquiry {
@@ -123,9 +127,14 @@ model Inquiry {
   @@index([status])
   @@index([propertyId])
   @@index([assignedAdvisor])
+  @@index([visitDate])
   @@index([followUpDate])
   @@index([priority])
+  @@index([phone])
   @@index([createdAt])
+  @@index([status, createdAt(sort: Desc)])
+  @@index([status, visitDate])
+  @@index([status, followUpDate])
 }
 
 model Invoice {
@@ -163,6 +172,9 @@ model Invoice {
   @@index([propertyId])
   @@index([dueDate])
   @@index([createdAt])
+  @@index([status, createdAt(sort: Desc)])
+  @@index([inquiryId, status])
+  @@index([propertyId, unitCode, status])
 }
 
 model PropertyUnit {
@@ -190,6 +202,8 @@ model PropertyUnit {
 
   @@unique([propertyId, unitCode])
   @@index([propertyId, floorNumber])
+  @@index([propertyId, floorNumber(sort: Desc), unitCode])
+  @@index([propertyId, status])
   @@index([status])
 }
 
