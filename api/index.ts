@@ -1,6 +1,6 @@
-import { NestExpressApplication } from '@nestjs/platform-express';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import type { Request, Response } from 'express';
-import { createNestApp } from '../src/main';
+import { createNestApp } from '../dist/main';
 
 let app: NestExpressApplication | undefined;
 

@@ -5,6 +5,7 @@ import { NestFactory } from '@nestjs/core';
 import { ExpressAdapter } from '@nestjs/platform-express';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { existsSync, mkdirSync } from 'fs';
 import { join } from 'path';
 import { AppModule } from './app.module';
 
@@ -26,7 +27,18 @@ export async function createNestApp(): Promise<NestExpressApplication> {
     credentials: true,
   });
 
-  app.useStaticAssets(join(process.cwd(), 'uploads'), {
+  const uploadsRoot = process.env.VERCEL
+    ? '/tmp/uploads'
+    : join(process.cwd(), 'uploads');
+  try {
+    if (!existsSync(uploadsRoot)) {
+      mkdirSync(uploadsRoot, { recursive: true });
+    }
+  } catch {
+    // Ignore read-only filesystem errors during cold start
+  }
+
+  app.useStaticAssets(uploadsRoot, {
     prefix: '/uploads/',
   });
 

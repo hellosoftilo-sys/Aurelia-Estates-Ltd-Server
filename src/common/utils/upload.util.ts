@@ -5,7 +5,10 @@ import { diskStorage } from 'multer';
 import { extname, join } from 'path';
 
 function ensureUploadDir(subFolder: 'images' | 'brochures'): string {
-  const dir = join(process.cwd(), 'uploads', subFolder);
+  const rootDir = process.env.VERCEL
+    ? '/tmp/uploads'
+    : join(process.cwd(), 'uploads');
+  const dir = join(rootDir, subFolder);
   if (!existsSync(dir)) {
     mkdirSync(dir, { recursive: true });
   }
